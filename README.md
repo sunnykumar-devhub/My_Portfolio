@@ -56,7 +56,7 @@ ownership; it is added as a `<meta name="google-site-verification">` tag.
 
 ## Design
 
-Dark midnight-navy layout inspired by [Brittany Chiang's v2 portfolio](https://v2.brittanychiang.com) (credited in the footer):
+The midnight-navy layout takes inspiration from [Brittany Chiang's v2 portfolio](https://v2.brittanychiang.com) and uses
 deep navy sections throughout (lifted navy cards for Selected Work, a darker navy glow behind Contact), and a night-sky gradient (teal to indigo)
 for the hero, menu and case-study headers. The home page pairs serif section titles with a short teal rule,
 an alternating experience timeline and a full-width résumé link. The hero's photograph is replaced by the gradient and
