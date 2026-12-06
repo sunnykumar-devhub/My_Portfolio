@@ -1,88 +1,83 @@
 import React from 'react';
-import { Box, Typography } from '@mui/material';
+import Image from 'next/image';
 import Section from '../../Components/Common/Section';
 import SectionHeading from '../../Components/Common/SectionHeading';
 import Reveal from '../../Components/Common/Reveal';
 import { certifications, education, profile } from '../../data/profile';
-import { colors } from '../../theme';
+import portrait from '../../../public/sunny.jpg';
+import styles from './About.module.css';
 
-const SideBlock: React.FC<{ title: string; level: 'h2' | 'h3'; children: React.ReactNode }> = ({ title, level, children }) => (
-  <Box sx={{ py: 3, borderTop: `1px solid ${colors.border}` }}>
-    <Typography
-      variant="h3"
-      component={level}
-      className="mono"
-      sx={{ fontSize: '0.72rem', fontWeight: 400, letterSpacing: '0.08em', textTransform: 'uppercase', color: colors.subtle, mb: 1.5 }}
-    >
-      {title}
-    </Typography>
-    {children}
-  </Box>
-);
+// Bold first sentence, then the rest of the paragraph (first paragraph only)
+const LeadIn: React.FC<{ text: string; bold: boolean }> = ({ text, bold }) => {
+  const split = text.indexOf('. ');
+  if (!bold || split === -1) return <p className={styles.paragraph}>{text}</p>;
+  return (
+    <p className={styles.paragraph}>
+      <strong>{text.slice(0, split + 1)}</strong>
+      {text.slice(split + 1)}
+    </p>
+  );
+};
 
 const About: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => {
   // One level below the section title, which is the page's h1 on /about
-  const level = standalone ? 'h2' : 'h3';
+  const SubHeading = standalone ? 'h2' : 'h3';
   return (
-    <Section id="about" alt first={standalone}>
-      <SectionHeading
-        as={standalone ? 'h1' : 'h2'}
-        eyebrow="About"
-        title={
-          <>
-            I start from the <span className="serif">workflow</span>, not the screen.
-          </>
-        }
-      />
+    <Section id="about" first={standalone} className={styles.about}>
+      <div className={styles.grid}>
+        <div>
+          <SectionHeading
+            as={standalone ? 'h1' : 'h2'}
+            title="Hey, I’m Sunny."
+            lead="I’m a frontend developer who starts from the workflow, not the screen: who uses the product, and what they need to get done."
+          />
 
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 7fr) minmax(0, 4fr)' },
-          gap: { xs: 5, md: 10 },
-          alignItems: 'start',
-        }}
-      >
-        <Reveal>
-          {profile.about.map((paragraph) => (
-            <Typography key={paragraph} sx={{ color: colors.muted, fontSize: { xs: '1.05rem', md: '1.15rem' }, lineHeight: 1.8, mb: 3 }}>
-              {paragraph}
-            </Typography>
-          ))}
-        </Reveal>
+          <Reveal>
+            {profile.about.map((paragraph, i) => (
+              <LeadIn key={paragraph} text={paragraph} bold={i === 0} />
+            ))}
+          </Reveal>
+        </div>
 
         <Reveal delay={0.1}>
-          <SideBlock title="Based in" level={level}>
-            <Typography>{profile.location}</Typography>
-          </SideBlock>
-
-          <SideBlock title="Education" level={level}>
-            <Typography sx={{ fontWeight: 500 }}>{education.degree}</Typography>
-            <Typography sx={{ color: colors.muted, fontSize: '0.95rem' }}>
-              {education.school} · {education.university}
-            </Typography>
-            <Typography className="mono" sx={{ color: colors.subtle, fontSize: '0.8rem', mt: 0.75 }}>
-              {education.period} · {education.detail}
-            </Typography>
-          </SideBlock>
-
-          <SideBlock title="Certifications" level={level}>
-            <Box component="ul" sx={{ listStyle: 'none', display: 'grid', gap: 1.5 }}>
-              {certifications.map((cert) => (
-                <Box component="li" key={cert.name} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                  <div>
-                    <Typography sx={{ fontSize: '0.95rem', lineHeight: 1.4 }}>{cert.name}</Typography>
-                    <Typography sx={{ color: colors.muted, fontSize: '0.85rem' }}>{cert.issuer}</Typography>
-                  </div>
-                  <Typography className="mono" sx={{ color: colors.subtle, fontSize: '0.78rem', whiteSpace: 'nowrap', pt: 0.25 }}>
-                    {cert.date}
-                  </Typography>
-                </Box>
-              ))}
-            </Box>
-          </SideBlock>
+          <div className={styles.photo}>
+            {/* Static import: Next knows the size, adds a blur placeholder and serves AVIF/WebP at the width needed */}
+            <Image
+              src={portrait}
+              alt="Portrait of Sunny Kumar"
+              fill
+              placeholder="blur"
+              sizes="(max-width: 899px) 280px, (max-width: 1150px) 35vw, 396px"
+              style={{ objectFit: 'cover', objectPosition: '50% 25%' }}
+            />
+          </div>
         </Reveal>
-      </Box>
+        <Reveal className={styles.facts}>
+          <div>
+            <SubHeading className="label">Education</SubHeading>
+            <p className={styles.strong}>{education.degree}</p>
+            <p className={styles.secondary}>
+              {education.school} · {education.university}
+            </p>
+            <p className={styles.secondary}>
+              {education.start} – {education.end} · {education.detail}
+            </p>
+          </div>
+          <div>
+            <SubHeading className="label">Certifications</SubHeading>
+            <ul className={styles.certs}>
+              {certifications.map((cert) => (
+                <li key={cert.name}>
+                  <p className={styles.strong}>{cert.name}</p>
+                  <p className={styles.secondary}>
+                    {cert.issuer} · {cert.date}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
     </Section>
   );
 };

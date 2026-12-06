@@ -1,0 +1,184 @@
+/* ---------- Phones: line on the left, cards to its right ---------- */
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 32px;
+  padding-left: 44px;
+}
+
+/* The teal line, ending in an arrowhead */
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 12px;
+  left: 19px;
+  width: 2px;
+  background-color: var(--accent);
+}
+
+.timeline::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 14px;
+  border-top: 12px solid var(--accent);
+  border-inline: 6px solid transparent;
+}
+
+.entry {
+  position: relative;
+}
+
+.card {
+  position: relative;
+  padding: 24px 22px 28px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: rgba(23, 33, 51, 0.96);
+  box-shadow: var(--shadow-card);
+}
+
+/* Notch pointing at the line */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: -10px;
+  border-right: 10px solid rgba(23, 33, 51, 0.96);
+  border-block: 10px solid transparent;
+}
+
+.node {
+  position: absolute;
+  top: 16px;
+  left: -46px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #75dbe65c;
+  background-color: #13263a;
+  color: var(--accent-hover);
+}
+
+.cardDate {
+  margin-bottom: 8px;
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.date {
+  display: none;
+}
+
+.title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.org {
+  margin: 6px 0 18px;
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.text {
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+/* ---------- Desktop: centre line, alternating sides ---------- */
+
+@media (min-width: 900px) {
+  .timeline {
+    gap: 40px;
+    padding: 16px 0 48px;
+  }
+
+  .timeline::before {
+    left: calc(50% - 1px);
+    bottom: 12px;
+  }
+
+  .timeline::after {
+    left: calc(50% - 6px);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 116px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .card {
+    grid-row: 1;
+    padding: 32px 24px 40px;
+  }
+
+  .node {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    width: 50px;
+    height: 50px;
+    margin-top: 14px;
+  }
+
+  .date {
+    display: block;
+    grid-row: 1;
+    margin-top: 26px;
+    font-family: var(--font-head);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .cardDate {
+    display: none;
+  }
+
+  .left .card {
+    grid-column: 1;
+  }
+
+  .left .date {
+    grid-column: 3;
+  }
+
+  .right .card {
+    grid-column: 3;
+  }
+
+  .right .date {
+    grid-column: 1;
+    text-align: right;
+  }
+
+  /* Notch: on the right edge for left-hand cards, the left edge for right-hand ones */
+  .left .card::before {
+    left: auto;
+    right: -10px;
+    border-right: none;
+    border-left: 10px solid rgba(23, 33, 51, 0.96);
+  }
+
+  .right .card::before {
+    left: -10px;
+  }
+
+}

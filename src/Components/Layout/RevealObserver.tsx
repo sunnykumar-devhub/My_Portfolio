@@ -8,6 +8,12 @@ const RevealObserver: React.FC = () => {
   const pathname = usePathname();
 
   useEffect(() => {
+    const elements = document.querySelectorAll('[data-reveal]:not([data-revealed])');
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((element) => element.setAttribute('data-revealed', ''));
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -19,7 +25,7 @@ const RevealObserver: React.FC = () => {
       { rootMargin: '0px 0px -8% 0px' }
     );
 
-    document.querySelectorAll('[data-reveal]:not([data-revealed])').forEach((el) => observer.observe(el));
+    elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, [pathname]);
 

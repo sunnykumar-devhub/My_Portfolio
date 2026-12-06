@@ -1,29 +1,26 @@
-import { Box, Container, Typography } from '@mui/material';
 import SocialLinks from '../../Common/SocialLinks';
 import { profile } from '../../../data/profile';
-import { colors } from '../../../theme';
+import styles from './Footer.module.css';
 
 const Footer = () => {
   return (
-    <Box component="footer" sx={{ backgroundColor: colors.bg, borderTop: `1px solid ${colors.border}`, py: 4, mt: 'auto' }}>
-      <Container
-        maxWidth="lg"
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column-reverse', sm: 'row' },
-          justifyContent: 'space-between',
-          alignItems: { xs: 'flex-start', sm: 'center' },
-          gap: 2,
-        }}
-      >
-        <Typography sx={{ color: colors.subtle, fontSize: '0.88rem' }}>
-          © {new Date().getFullYear()} {profile.name} · Frontend engineer in Patna, India
-        </Typography>
-        <Box sx={{ ml: { xs: -1, sm: 0 }, mr: { sm: -1 } }}>
-          <SocialLinks />
-        </Box>
-      </Container>
-    </Box>
+    <footer className={styles.footer}>
+      <div className={`container ${styles.inner}`}>
+        <div className={styles.social}>
+          <SocialLinks ids={['email', 'x', 'github', 'linkedin']} />
+        </div>
+        <p className={styles.copy}>
+          © {new Date().getFullYear()} {profile.name} · {profile.city}, {profile.country}
+        </p>
+        <p className={styles.credit}>
+          Layout inspired by{' '}
+          <a href="https://v2.brittanychiang.com" target="_blank" rel="noopener noreferrer" className="prose-link">
+            Brittany Chiang&apos;s v2 portfolio
+            <span className="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </p>
+      </div>
+    </footer>
   );
 };
 

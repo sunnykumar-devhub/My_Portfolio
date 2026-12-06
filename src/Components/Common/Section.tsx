@@ -1,31 +1,25 @@
 import React from 'react';
-import { Box, Container } from '@mui/material';
-import { colors } from '../../theme';
+import styles from './Section.module.css';
 
 type SectionProps = {
   id?: string;
-  // Slightly lighter background, used to separate neighbouring sections
-  alt?: boolean;
-  // First section of a standalone page: less top padding under the header, and reveals play on load
+  // Background: midnight navy (default), deepest navy, or a lighter navy fading down like the sky after dusk
+  tone?: 'default' | 'deep' | 'dusk';
+  // First section of a standalone page: room for the name link above it, and reveals play on load
   first?: boolean;
+  className?: string;
   children: React.ReactNode;
 };
 
-// Standard section wrapper: consistent vertical rhythm and a hairline between sections
-const Section: React.FC<SectionProps> = ({ id, alt, first, children }) => (
-  <Box
-    component="section"
+// Standard section wrapper: consistent vertical rhythm, full-bleed background
+const Section: React.FC<SectionProps> = ({ id, tone = 'default', first, className, children }) => (
+  <section
     id={id}
     data-first={first ? '' : undefined}
-    sx={{
-      pt: first ? { xs: 6, md: 10 } : { xs: 10, md: 15 },
-      pb: { xs: 10, md: 15 },
-      backgroundColor: alt ? colors.bgAlt : colors.bg,
-      borderTop: first ? 'none' : `1px solid ${colors.border}`,
-    }}
+    className={[styles.section, styles[tone], first && styles.first, className].filter(Boolean).join(' ')}
   >
-    <Container maxWidth="lg">{children}</Container>
-  </Box>
+    <div className="container">{children}</div>
+  </section>
 );
 
 export default Section;

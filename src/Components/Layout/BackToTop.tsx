@@ -1,36 +1,31 @@
 'use client';
 
-import React from 'react';
-import { Fab, Zoom, useScrollTrigger } from '@mui/material';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import { colors } from '../../theme';
+import React, { useSyncExternalStore } from 'react';
+import Icon from '../Common/Icon';
+import styles from './BackToTop.module.css';
+
+const subscribe = (onChange: () => void) => {
+  window.addEventListener('scroll', onChange, { passive: true });
+  return () => window.removeEventListener('scroll', onChange);
+};
 
 const BackToTop: React.FC = () => {
-  const visible = useScrollTrigger({ disableHysteresis: true, threshold: 900 });
+  const visible = useSyncExternalStore(subscribe, () => window.scrollY > 900, () => false);
+
+  if (!visible) return null;
 
   return (
-    <Zoom in={visible}>
-      <Fab
-        size="small"
-        aria-label="Back to top"
-        onClick={() => {
-          window.scrollTo({ top: 0 });
-          document.getElementById('main-content')?.focus({ preventScroll: true });
-        }}
-        sx={{
-          position: 'fixed',
-          right: { xs: 16, md: 28 },
-          bottom: { xs: 16, md: 28 },
-          color: colors.text,
-          backgroundColor: colors.surface,
-          border: `1px solid ${colors.borderStrong}`,
-          boxShadow: 'none',
-          '&:hover': { backgroundColor: colors.surfaceHover },
-        }}
-      >
-        <ArrowUpwardIcon fontSize="small" />
-      </Fab>
-    </Zoom>
+    <button
+      type="button"
+      aria-label="Back to top"
+      onClick={() => {
+        window.scrollTo({ top: 0 });
+        document.getElementById('main-content')?.focus({ preventScroll: true });
+      }}
+      className={styles.button}
+    >
+      <Icon name="arrowUp" />
+    </button>
   );
 };
 

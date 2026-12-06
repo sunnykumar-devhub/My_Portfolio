@@ -1,20 +1,20 @@
 import Hero from '../HeroContainer';
-import Projects from '../ProjectsContainer';
-import Experience from '../ExperienceContainer';
-import Skills from '../SkillsContainer';
 import About from '../AboutContainer';
+import Services from '../ServicesContainer';
+import Skills from '../SkillsContainer';
+import Experience from '../ExperienceContainer';
+import Projects from '../ProjectsContainer';
 import Contact from '../ContactContainer';
 
-// Recruiter reading order: who (hero), proof (work, experience), depth (skills, about), then how to reach out.
-// Each section sets its own id, which the header nav links to.
 const HomeContainer: React.FC = () => {
   return (
     <>
       <Hero />
+      <About />
       <Projects />
       <Experience />
+      <Services />
       <Skills />
-      <About />
       <Contact />
     </>
   );

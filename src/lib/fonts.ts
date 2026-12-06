@@ -1,23 +1,27 @@
-import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
+import { DM_Serif_Display, Montserrat, Source_Sans_3 } from 'next/font/google';
 
-// Self-hosted by Next (downloaded at build time, no runtime request to Google Fonts)
-export const sans = Geist({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-});
+// Self-hosted by Next (downloaded at build time, no runtime request to Google Fonts).
+// Three roles: a high-contrast display serif for names and section titles, a geometric sans for
+// uppercase headings, labels and buttons, and a humanist sans for reading text.
 
-export const mono = Geist_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono',
-  display: 'swap',
-});
-
-// Italic serif for the few emphasised words in headings
-export const serif = Instrument_Serif({
+// Display serif: hero name, section titles ("Hey, I'm Sunny.", "Experience", ...)
+export const display = DM_Serif_Display({
   subsets: ['latin'],
   weight: '400',
-  style: 'italic',
-  variable: '--font-serif',
+  variable: '--font-display',
+  display: 'swap',
+});
+
+// Geometric sans: uppercase headings, labels, buttons and nav (variable font, weights 500 to 700 used)
+export const heading = Montserrat({
+  subsets: ['latin'],
+  variable: '--font-heading',
+  display: 'swap',
+});
+
+// Body text (variable font, weights 300 to 600 used)
+export const sans = Source_Sans_3({
+  subsets: ['latin'],
+  variable: '--font-sans',
   display: 'swap',
 });

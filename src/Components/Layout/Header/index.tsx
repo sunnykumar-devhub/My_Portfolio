@@ -1,237 +1,242 @@
 'use client';
 
-import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { AppBar, Toolbar, Button, Box, IconButton, Drawer, Container, useScrollTrigger, Stack, Tooltip } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import CloseIcon from '@mui/icons-material/Close';
-import SearchIcon from '@mui/icons-material/Search';
-import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Logo from '../../Common/Logo';
+import Icon from '../../Common/Icon';
 import SocialLinks from '../../Common/SocialLinks';
-import CommandPalette from '../CommandPalette';
 import { RESUME_FILENAME, RESUME_URL } from '../../../config/site';
-import { contactNav, navItems, pageRoutes } from '../../../config/navigation';
-import { colors } from '../../../theme';
+import { contactNav, introNav, navItems, pageRoutes } from '../../../config/navigation';
+import { goToSection } from '../../../lib/goToSection';
+import styles from './Header.module.css';
+
+// The search palette's code is only downloaded the first time someone opens it
+const loadPalette = () => import('../CommandPalette');
+const CommandPalette = dynamic(loadPalette, { ssr: false });
 
 // Show the shortcut the visitor's keyboard actually has; the server (and first paint) assume a Mac
 const subscribeNoop = () => () => {};
-const useIsApple = () => useSyncExternalStore(subscribeNoop, () => /Mac|iPhone|iPad/.test(navigator.platform), () => true);
+const isApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
+const useIsApple = () => useSyncExternalStore(subscribeNoop, isApplePlatform, () => true);
 
-const trackedSections = [...navItems, contactNav].map((item) => item.id);
+// True once the page has scrolled past a few pixels (the menu button gets its backing)
+const subscribeScroll = (onChange: () => void) => {
+  window.addEventListener('scroll', onChange, { passive: true });
+  return () => window.removeEventListener('scroll', onChange);
+};
+const useScrolled = () => useSyncExternalStore(subscribeScroll, () => window.scrollY > 8, () => false);
 
+const menuItems = [{ label: 'Home', id: 'hero', href: '/' }, ...navItems, contactNav];
+const dotItems = [introNav, ...navItems, contactNav];
+const desktopItems = [...navItems.filter(({ id }) => id === 'work' || id === 'experience'), contactNav];
+
+// Direct links on wide screens and a menu on smaller screens. The home page also has section dots.
 const Header: React.FC = () => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuRef = useRef<HTMLDialogElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
-  const scrolled = useScrollTrigger({ disableHysteresis: true, threshold: 8 });
+  const [paletteLoaded, setPaletteLoaded] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>('hero');
+  const scrolled = useScrolled();
   const pathname = usePathname();
   const isApple = useIsApple();
+  const isHome = pathname === '/';
 
-  // On the home page, highlight the nav item for the section crossing the middle of the viewport
+  // On the home page, track the section crossing the middle of the viewport
   useEffect(() => {
-    if (pathname !== '/') return;
+    if (!isHome || !('IntersectionObserver' in window)) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        });
-      },
-      { rootMargin: '-45% 0px -50% 0px' }
-    );
+    let observer: IntersectionObserver;
+    const observeSections = () => {
+      observer?.disconnect();
+      // Percentage root margins resolve against width, even on the vertical axis.
+      const center = Math.round(window.innerHeight / 2);
+      observer = new IntersectionObserver((entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible) setActiveSection(visible.target.id);
+      }, { rootMargin: `-${center}px 0px -${Math.max(0, window.innerHeight - center - 2)}px 0px` });
 
-    ['hero', ...trackedSections].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+      dotItems.forEach(({ id }) => {
+        const section = document.getElementById(id);
+        if (section) observer.observe(section);
+      });
+    };
 
-    return () => observer.disconnect();
-  }, [pathname]);
+    observeSections();
+    window.addEventListener('resize', observeSections);
+    return () => {
+      window.removeEventListener('resize', observeSections);
+      observer.disconnect();
+    };
+  }, [isHome]);
 
-  const current = pathname === '/' ? activeSection : pageRoutes.find((route) => route.path === pathname)?.section;
+  const openPalette = useCallback(() => {
+    setPaletteLoaded(true);
+    setPaletteOpen(true);
+  }, []);
 
-  const closeDrawer = () => setDrawerOpen(false);
-  // Stable so the palette's keyboard listener isn't re-attached on every header render
-  const handlePaletteChange = useCallback((open: boolean) => setPaletteOpen(open), []);
+  // ⌘K on Apple devices, Ctrl+K elsewhere, toggles the search palette from anywhere. Only the platform's own
+  // modifier counts, so Ctrl+K keeps its text-editing meaning (delete to end of line) on a Mac.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const modifier = isApplePlatform() ? e.metaKey : e.ctrlKey;
+      if (modifier && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        menuRef.current?.close();
+        setPaletteLoaded(true);
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const current = isHome
+    ? activeSection
+    : pageRoutes.find((route) => pathname === route.path || pathname.startsWith(`${route.path}/`))?.section;
+
+  // Native modal dialog: traps focus, closes on Escape and returns focus to the menu button.
+  // showModal() focuses the first focusable element, which is the Close button.
+  const openMenu = () => {
+    menuRef.current?.showModal();
+    setMenuOpen(true);
+  };
+  const closeMenu = () => menuRef.current?.close();
+
+  // Same-page section links on the home page: scroll there and move focus to the section
+  const jumpTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!isHome || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    menuRef.current?.close();
+    if (goToSection(id)) e.preventDefault();
+  };
 
   return (
     <>
-      <AppBar
-        position="fixed"
-        elevation={0}
-        sx={{
-          backgroundColor: scrolled ? 'rgba(17, 18, 19, 0.94)' : colors.bg,
-          borderBottom: `1px solid ${scrolled ? colors.border : 'transparent'}`,
-          transition: 'background-color .3s, border-color .3s',
-          // Own view-transition layer, so page content animating between routes passes under the header
-          viewTransitionName: 'site-header',
-        }}
-      >
-        <Container maxWidth="lg">
-          <Toolbar disableGutters sx={{ justifyContent: 'space-between', minHeight: { xs: 64 }, height: 64, gap: 2 }}>
+      <header className={styles.bar}>
+        {!isHome && (
+          <div className={`container ${styles.inner}`}>
             <Logo />
+          </div>
+        )}
+        <nav aria-label="Primary" className={`${styles.desktopNav} ${scrolled ? styles.desktopScrolled : ''}`}>
+          {desktopItems.map(({ id, label, href }) => (
+            <Link
+              key={id}
+              prefetch={false}
+              href={isHome ? `#${id}` : href}
+              onClick={jumpTo(id)}
+              aria-current={isHome && current === id ? 'location' : undefined}
+              className={styles.desktopLink}
+            >
+              {label}
+            </Link>
+          ))}
+          {RESUME_URL && (
+            <a href={RESUME_URL} download={RESUME_FILENAME} className={`${styles.desktopLink} ${styles.resume}`}>
+              <Icon name="download" size={16} />
+              Résumé
+            </a>
+          )}
+        </nav>
+      </header>
 
-            <Box component="nav" aria-label="Main" sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 0.5 }}>
-              {navItems.map((item) => {
-                const active = current === item.id;
-                return (
-                  <Box
-                    key={item.id}
-                    component={Link}
-                    href={item.href}
-                    aria-current={active ? 'location' : undefined}
-                    sx={{
-                      position: 'relative',
-                      px: 1.5,
-                      py: 1,
-                      fontSize: '0.92rem',
-                      fontWeight: 500,
-                      textDecoration: 'none',
-                      color: active ? colors.text : colors.muted,
-                      transition: 'color .2s',
-                      '&:hover': { color: colors.text },
-                      '&::after': {
-                        content: '""',
-                        position: 'absolute',
-                        left: 12,
-                        right: 12,
-                        bottom: 4,
-                        height: '1px',
-                        backgroundColor: colors.accent,
-                        transform: active ? 'scaleX(1)' : 'scaleX(0)',
-                        transformOrigin: 'left',
-                        transition: 'transform .25s',
-                      },
-                    }}
+      <button
+        type="button"
+        aria-label="Open menu"
+        aria-expanded={menuOpen}
+        aria-controls="site-menu"
+        onClick={openMenu}
+        className={`${styles.toggle} ${scrolled ? styles.toggleScrolled : ''}`}
+      >
+        <span aria-hidden className={styles.lines} />
+      </button>
+
+      {isHome && (
+        <nav aria-label="Sections" className={styles.dots}>
+          <ul>
+            {dotItems.map((item) => (
+              <li key={item.id}>
+                <a href={`#${item.id}`} aria-current={current === item.id ? 'location' : undefined} className={styles.dot}>
+                  <span className={styles.dotLabel}>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <dialog
+        ref={menuRef}
+        id="site-menu"
+        aria-label="Menu"
+        className={`sky ${styles.menu}`}
+        onClose={() => setMenuOpen(false)}
+        // A click on the backdrop area lands on the <dialog> itself; clicks inside land on its children
+        onClick={(e) => e.target === e.currentTarget && closeMenu()}
+      >
+        <button type="button" aria-label="Close menu" onClick={closeMenu} className={styles.close}>
+          <Icon name="close" size={28} />
+        </button>
+
+        <div className={styles.menuPanel}>
+          <Link prefetch={false} href="/" onClick={closeMenu} className={`serif ${styles.menuName}`}>
+            Sunny Kumar
+          </Link>
+
+          <nav aria-label="Main">
+            <ul className={styles.menuList}>
+              {menuItems.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    prefetch={false}
+                    href={isHome && item.id !== 'hero' ? `#${item.id}` : item.href}
+                    onClick={item.id === 'hero' ? closeMenu : (e) => (isHome ? jumpTo(item.id)(e) : closeMenu())}
+                    // On the home page this is where you are; on other pages the matching section is only
+                    // highlighted, because the link leads to a different page than the current one
+                    aria-current={isHome && current === item.id ? 'location' : undefined}
+                    data-active={!isHome && current === item.id ? '' : undefined}
+                    className={styles.menuLink}
                   >
                     {item.label}
-                  </Box>
-                );
-              })}
-            </Box>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-              <Tooltip title={`Search (${isApple ? '⌘K' : 'Ctrl K'})`}>
-                <IconButton
-                  onClick={() => setPaletteOpen(true)}
-                  aria-label="Search the site"
-                  aria-keyshortcuts={isApple ? 'Meta+K' : 'Control+K'}
-                  sx={{ color: colors.muted, '&:hover': { color: colors.text } }}
-                >
-                  <SearchIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-              {RESUME_URL && (
-                <Button
-                  href={RESUME_URL}
-                  download={RESUME_FILENAME}
-                  variant="text"
-                  size="small"
-                  startIcon={<FileDownloadOutlinedIcon fontSize="small" />}
-                  sx={{ display: { xs: 'none', md: 'inline-flex' } }}
-                >
-                  Resume
-                </Button>
-              )}
-              <Button
-                component={Link}
-                href={contactNav.href}
-                variant="contained"
-                color="primary"
-                size="small"
-                sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-              >
-                Contact
-              </Button>
-              <IconButton
-                aria-label="Open menu"
-                aria-expanded={drawerOpen}
-                aria-controls="mobile-menu"
-                onClick={() => setDrawerOpen(true)}
-                sx={{ display: { xs: 'inline-flex', md: 'none' }, color: colors.text }}
-              >
-                <MenuIcon />
-              </IconButton>
-            </Stack>
-          </Toolbar>
-        </Container>
-      </AppBar>
+          <div className={styles.menuActions}>
+            {RESUME_URL && (
+              <a href={RESUME_URL} download={RESUME_FILENAME} className="btn btn-light">
+                <Icon name="download" size={18} />
+                Résumé
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                openPalette();
+              }}
+              onPointerEnter={loadPalette}
+              onFocus={loadPalette}
+              aria-keyshortcuts={isApple ? 'Meta+K' : 'Control+K'}
+              className="btn btn-light"
+            >
+              <Icon name="search" size={18} />
+              Search
+              <kbd className={styles.kbd}>{isApple ? '⌘K' : 'Ctrl K'}</kbd>
+            </button>
+          </div>
 
-      {/* Mobile menu: MUI's Drawer traps focus while open, closes on Escape and returns focus to the menu button */}
-      <Drawer
-        id="mobile-menu"
-        anchor="right"
-        open={drawerOpen}
-        onClose={closeDrawer}
-        slotProps={{
-          paper: {
-            component: 'nav',
-            'aria-label': 'Mobile',
-            sx: { width: 'min(320px, 86vw)', backgroundColor: colors.bg, borderLeft: `1px solid ${colors.border}`, display: 'flex' },
-          },
-        }}
-      >
-        <Box sx={{ px: 3, height: 64, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${colors.border}` }}>
-          <Logo />
-          <IconButton aria-label="Close menu" onClick={closeDrawer} sx={{ color: colors.muted, mr: -1 }}>
-            <CloseIcon />
-          </IconButton>
-        </Box>
-        <Box component="ul" sx={{ listStyle: 'none', px: 3, py: 2 }}>
-          {[{ label: 'Home', id: 'hero', href: '/' }, ...navItems, contactNav].map((item) => {
-            const active = current === item.id;
-            return (
-              <li key={item.id}>
-                <Box
-                  component={Link}
-                  href={item.href}
-                  onClick={closeDrawer}
-                  aria-current={active ? 'location' : undefined}
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    py: 1.5,
-                    fontSize: '1.35rem',
-                    fontWeight: 500,
-                    letterSpacing: '-0.02em',
-                    textDecoration: 'none',
-                    color: active ? colors.text : colors.muted,
-                    borderBottom: `1px solid ${colors.border}`,
-                    '&:hover': { color: colors.text },
-                  }}
-                >
-                  {item.label}
-                  {active && <Box component="span" aria-hidden sx={{ width: 7, height: 7, mt: 1.5, borderRadius: '2px', backgroundColor: colors.accent }} />}
-                </Box>
-              </li>
-            );
-          })}
-        </Box>
-        <Stack spacing={1.5} sx={{ px: 3, mt: 'auto', pb: 4 }}>
-          {RESUME_URL && (
-            <Button href={RESUME_URL} download={RESUME_FILENAME} variant="outlined" startIcon={<FileDownloadOutlinedIcon />}>
-              Download resume
-            </Button>
-          )}
-          <Button
-            onClick={() => {
-              closeDrawer();
-              setPaletteOpen(true);
-            }}
-            variant="text"
-            startIcon={<SearchIcon />}
-          >
-            Search
-          </Button>
-          <Box sx={{ pt: 1, display: 'flex', justifyContent: 'center' }}>
+          <div className={styles.menuSocial}>
             <SocialLinks />
-          </Box>
-        </Stack>
-      </Drawer>
+          </div>
+        </div>
+      </dialog>
 
-      <CommandPalette open={paletteOpen} onOpenChange={handlePaletteChange} />
+      {paletteLoaded && <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />}
     </>
   );
 };

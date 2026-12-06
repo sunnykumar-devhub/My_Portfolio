@@ -1,0 +1,123 @@
+/* "What I do", after the services band in v2.brittanychiang.com: a full-bleed desk photo under an even
+   dark tint, white line icons, uppercase bold headings, light body text, and a 2 x 2 grid split by
+   thin lines that sit slightly inside the title. */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Photo covers the whole section at every width */
+.backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.backdrop img {
+  object-fit: cover;
+  object-position: 62% center;
+}
+
+/* Even tint, as in the reference (black at ~60%), nudged toward the site's navy */
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(8, 12, 20, 0.64);
+}
+
+/* Slow parallax: the photo drifts against the scroll, only where the browser supports scroll-driven
+   animations and the visitor hasn't asked for reduced motion */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .backdrop {
+      inset: -90px 0;
+      animation: services-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes services-drift {
+  from {
+    transform: translate3d(0, -60px, 0);
+  }
+  to {
+    transform: translate3d(0, 60px, 0);
+  }
+}
+
+.grid {
+  display: grid;
+  gap: 48px;
+}
+
+.item {
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: #f2f2f2;
+}
+
+.icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: #f2f2f2;
+}
+
+.text {
+  max-width: 60ch;
+  margin-top: 22px;
+  font-size: 1.1rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: #f2f2f2;
+}
+
+@media (min-width: 720px) {
+  /* Lines start 20px inside the title, content 40px inside, like the reference */
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin-inline: 20px;
+  }
+
+  .item {
+    padding: 24px 20px 44px;
+  }
+
+  .item:nth-child(n + 3) {
+    padding-top: 52px;
+  }
+
+  .item:nth-child(-n + 2) {
+    border-bottom: 1px solid rgba(242, 242, 242, 0.3);
+  }
+
+  .item:nth-child(odd) {
+    border-right: 1px solid rgba(242, 242, 242, 0.3);
+  }
+
+  .title {
+    font-size: clamp(1.05rem, 0.9rem + 0.35vw, 1.25rem);
+  }
+
+  .icon {
+    width: 40px;
+    height: 40px;
+  }
+}

@@ -1,0 +1,45 @@
+.contact {
+  border-top: 1px solid #a1bbdc22;
+  background-image: radial-gradient(ellipse at 50% 0, #23304c, #111725 70%, #101625);
+}
+
+.time {
+  font-weight: 600;
+}
+
+.email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.emailLink {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 1rem + 2vw, 2.25rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+  transition: color 0.2s;
+}
+
+.emailLink:hover {
+  color: var(--accent);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.links svg {
+  width: 18px;
+  height: 18px;
+}

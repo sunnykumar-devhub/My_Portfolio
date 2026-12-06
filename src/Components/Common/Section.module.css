@@ -1,0 +1,33 @@
+.section {
+  padding-block: 80px;
+}
+
+.default {
+  background-color: var(--bg);
+}
+
+.deep {
+  background-color: var(--bg-deep);
+}
+
+/* Lighter navy fading down into the page background, like the sky after dusk */
+.dusk {
+  background:
+    radial-gradient(ellipse 70% 40% at 80% 100%, rgba(0, 183, 199, 0.08), transparent 70%),
+    linear-gradient(180deg, #1c2b44 0%, #152239 35%, #0f1726 75%, #0b111c 100%);
+}
+
+/* First section of a standalone page: clear the name link at the top */
+.first {
+  padding-top: 128px;
+}
+
+@media (min-width: 900px) {
+  .section {
+    padding-block: 104px;
+  }
+
+  .first {
+    padding-top: 160px;
+  }
+}

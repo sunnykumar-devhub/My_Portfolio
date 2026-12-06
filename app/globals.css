@@ -1,16 +1,41 @@
-/* Mirrors the colors in src/theme/index.ts */
+/* Design tokens. Breakpoints used in the CSS modules: 600px (sm) and 900px (md).
+   Midnight theme: deep navy sections, a night-sky gradient (teal to indigo) for the hero and menu, one teal accent.
+   Text contrast on --bg: --text 16.1:1, --muted 10:1, --subtle 6.9:1, --accent 7.4:1 (all WCAG AA or better;
+   --subtle and --accent stay above 5.5:1 on --surface and --surface-hover too). White on --accent-strong is 5.1:1. */
 :root {
   color-scheme: dark;
-  --bg: #111213;
-  --bg-alt: #151618;
-  --border: rgba(237, 232, 223, 0.09);
-  --text: #ede8df;
-  --muted: #aaa59c;
-  --accent: #34d399;
-  --header-h: 64px;
+  --bg: #0f1624;
+  --bg-deep: #0b111c;
+  --surface: #172133;
+  --surface-hover: #1d2940;
+  --border: #24324a;
+  --border-strong: #34465f;
+  /* Form field underlines need 3:1 against the background (WCAG 1.4.11) */
+  --input-border: #7f8ea6;
+  --text: #eef2f8;
+  --muted: #b6c1d3;
+  --subtle: #93a1b8;
+  --accent: #00b7c7;
+  --accent-hover: #4fd3de;
+  /* Filled teal bands with white text ("View my full résumé") */
+  --accent-strong: #007a85;
+  --accent-strong-hover: #006670;
+  --on-accent: #0b111c;
+  --danger: #ff8a80;
+  --danger-bg: #3a1f26;
+  --sky: linear-gradient(to top right, #0e7d86 0%, #2546a8 55%, #3a22b8 100%);
+  --shadow-card: 0 18px 40px -18px rgba(3, 8, 18, 0.75);
+  --font-body: var(--font-sans), system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-head: var(--font-heading), 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: var(--font-display), Georgia, 'Times New Roman', serif;
+  /* The visitor's own monospace font: no download for the small labels that use it */
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -18,14 +43,21 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 16px);
-  scrollbar-color: #2b2c30 var(--bg);
+  scroll-padding-top: 24px;
+  scrollbar-color: #34465f var(--bg-deep);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Lock page scroll while a modal dialog (menu, search) is open */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 html,
 body {
   width: 100%;
-  font-family: var(--font-sans), 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-body);
+  font-size: 16px;
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -34,27 +66,98 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Even line lengths in headings, no lone last words in paragraphs */
 h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-head);
+  font-weight: 700;
+  line-height: 1.2;
+  /* Even line lengths in headings */
   text-wrap: balance;
 }
 
+/* No lone last words in paragraphs */
 p,
 li {
   text-wrap: pretty;
 }
 
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Links inside running text: underlined, like the rest of the site's prose */
+.prose-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 0.2s;
+}
+
+.prose-link:hover {
+  color: var(--accent);
+}
+
+img,
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 ::selection {
-  background: rgba(52, 211, 153, 0.28);
+  background: rgba(0, 183, 199, 0.35);
+  color: #ffffff;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
+}
+
+/* Sections and main take focus only so the next Tab starts there (skip link, section links): no ring */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* ---------- Layout and shared primitives ---------- */
+
+.container {
+  width: 100%;
+  max-width: 1288px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 600px) {
+  .container {
+    padding-inline: 32px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .container {
+    padding-inline: 24px;
+  }
 }
 
 .skip-link {
@@ -63,11 +166,10 @@ li {
   left: 12px;
   z-index: 2000;
   padding: 10px 16px;
-  border-radius: 8px;
   background: var(--accent);
-  color: #06140e;
+  color: var(--on-accent);
+  font-family: var(--font-head);
   font-weight: 600;
-  text-decoration: none;
   transform: translateY(-200%);
   transition: transform 0.2s;
 }
@@ -76,28 +178,30 @@ li {
   transform: none;
 }
 
-.mono {
-  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+/* Small uppercase label above a block of content ("Built for", "Stack", ...) */
+.label {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 10px;
 }
 
-/* Italic serif accent for a word or two inside a heading */
+/* Serif display type: names and section titles */
 .serif {
-  font-family: var(--font-serif), Georgia, serif;
-  font-style: italic;
+  font-family: var(--font-serif);
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
 }
 
-/* Text link with an underline that draws in on hover */
-.link {
-  color: inherit;
-  text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
-  transition: background-size 0.25s, color 0.2s;
-}
-
-.link:hover {
-  background-size: 100% 1px;
+/* Short teal rule under a section title */
+.rule {
+  display: block;
+  width: 100px;
+  height: 2px;
+  background-color: var(--accent);
 }
 
 /* Read by screen readers, not shown on screen */
@@ -113,26 +217,201 @@ li {
   border: 0;
 }
 
-/* Entrance for content that is on screen at first paint: plain CSS, so it runs before hydration.
-   It moves but doesn't fade: an element at opacity 0 doesn't count as painted, so a fade would hold
-   Largest Contentful Paint back until the animation ends. */
-.enter {
-  animation: rise-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+/* Night sky: teal-to-indigo gradient with a scatter of stars and a faint band of light (hero, footer, menu) */
+.sky {
+  position: relative;
+  isolation: isolate;
+  background: var(--sky);
 }
+
+.sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 27% 62%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 44% 28%, rgba(255, 255, 255, 0.85), transparent 60%),
+    radial-gradient(1px 1px at 58% 74%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 71% 14%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 83% 46%, rgba(255, 255, 255, 0.75), transparent 60%),
+    radial-gradient(1px 1px at 92% 82%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 6% 88%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 36% 8%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 64% 40%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(ellipse 60% 35% at 40% 60%, rgba(255, 255, 255, 0.07), transparent 70%);
+  background-size:
+    220px 220px, 260px 260px, 310px 310px, 240px 240px, 280px 280px,
+    330px 330px, 200px 200px, 270px 270px, 350px 350px, 190px 190px,
+    100% 100%;
+}
+
+/* Buttons: square-cornered, uppercase. On <a>, <Link> or <button> */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border: 2px solid transparent;
+  border-radius: 2px;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.btn svg {
+  transition: transform 0.2s;
+}
+
+.btn:hover .nudge-right {
+  transform: translateX(3px);
+}
+
+.btn-lg {
+  padding: 12px 26px;
+  font-size: 0.95rem;
+}
+
+/* Teal outline, filled on hover */
+.btn-outline {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-outline:hover {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* White outline, for use on the sky gradient */
+.btn-light {
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #ffffff;
+}
+
+.btn-light:hover {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover,
+.btn[aria-disabled='true']:hover {
+  background-color: transparent;
+  color: var(--accent);
+}
+
+/* Full-width teal band that links somewhere ("Download my full résumé", "Next project: …") */
+.band-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100px;
+  padding: 24px;
+  background-color: var(--accent-strong);
+  color: #ffffff;
+  font-family: var(--font-head);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-align: center;
+  text-transform: uppercase;
+  transition: background-color 0.2s;
+}
+
+.band-link:hover {
+  background-color: var(--accent-strong-hover);
+}
+
+.band-link svg {
+  transition: transform 0.2s;
+}
+
+.band-link:hover svg {
+  transform: translateX(4px);
+}
+
+/* Small grey technology tag */
+.tag {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background-color: #22314a;
+  color: #bcc8db;
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+}
+
+.icon-btn-outline {
+  border: 1px solid var(--border-strong);
+}
+
+.icon-btn-outline:hover {
+  border-color: var(--text);
+}
+
+/* ---------- Motion ---------- */
 
 /* Scroll reveal: RevealObserver sets data-revealed when the element scrolls into view.
    Only hidden when scripting is on, so the content is always readable without JavaScript. */
 @media (scripting: enabled) {
-  [data-reveal]:not([data-revealed]) {
+  [data-reveal]:not([data-revealed]):where(:not(:focus-within)) {
     opacity: 0;
     transform: translateY(16px);
   }
 }
 
+[data-reveal]:focus-within {
+  transition: none;
+}
+
 [data-reveal] {
   transition:
-    opacity 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity 0.6s var(--ease-out),
+    transform 0.6s var(--ease-out);
   transition-delay: var(--reveal-delay, 0s);
 }
 
@@ -142,20 +421,12 @@ li {
 [data-first] [data-reveal] {
   opacity: 1;
   transform: none;
-  animation: rise-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0s) both;
+  animation: rise-in 0.6s var(--ease-out) var(--reveal-delay, 0s) both;
 }
 
 @keyframes rise-in {
   from {
     transform: translateY(16px);
-  }
-}
-
-@keyframes ping {
-  75%,
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
   }
 }
 
@@ -170,7 +441,7 @@ li {
 }
 
 ::view-transition-new(.page) {
-  animation: 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both vt-rise-in;
+  animation: 320ms var(--ease-out) 60ms both vt-rise-in;
 }
 
 @keyframes vt-fade-out {
@@ -208,5 +479,14 @@ li {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* Printing: show every section, including ones that never scrolled into view */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

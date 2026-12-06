@@ -1,0 +1,146 @@
+.work {
+  border-block: 1px solid #a1bbdc22;
+  background-image: radial-gradient(ellipse at 50% 0, #192c4b 0%, #0e1523 55%, #0d131d 100%);
+}
+
+.moreAction {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(32px, 5vw, 56px);
+}
+
+.list {
+  display: grid;
+  gap: clamp(16px, 3vw, 28px);
+}
+
+.project,
+.smallProject {
+  height: 100%;
+  border: 1px solid #33445b;
+  border-radius: 18px;
+  background: #192231;
+}
+
+.project {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+
+.details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(12px, 2vw, 22px);
+}
+
+.smallProject {
+  padding: clamp(18px, 3vw, 30px);
+}
+
+.title {
+  margin-top: 5px;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.15;
+}
+
+.kind {
+  font-size: 0.875rem;
+  color: var(--accent-hover);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.description {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.private {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--subtle);
+}
+
+.tags {
+  margin-block: 16px 12px;
+}
+
+.caseLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
+  color: var(--accent-hover);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.caseLink:hover {
+  text-decoration: underline;
+}
+
+.more {
+  margin-top: clamp(56px, 8vw, 104px);
+}
+
+@media (min-width: 720px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .list > * {
+    min-width: 0;
+  }
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.withScreenshot {
+  display: grid;
+  align-items: center;
+  gap: clamp(16px, 3vw, 36px);
+}
+
+.screenshot a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.screenshot img {
+  width: 100%;
+  height: auto;
+}
+
+.screenshot figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 850px) {
+  .withScreenshot {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  .moreList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
