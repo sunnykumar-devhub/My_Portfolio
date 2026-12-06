@@ -1,3 +1,7 @@
+import type { StaticImageData } from 'next/image';
+import { CONTACT_EMAIL } from '../config/site';
+import taskTrackerScreenshot from '../../public/projects/task-tracker.webp';
+
 // Single source of truth for the portfolio's content.
 // Everything here matches the resume (public/Sunny_Kumar_Resume.pdf), the LinkedIn profile and the public GitHub repos;
 // update them together so recruiters never see two different stories. Don't add metrics the resume doesn't state.
@@ -5,22 +9,23 @@
 export const profile = {
   name: 'Sunny Kumar',
   role: 'Software Development Engineer I (Frontend)',
-  shortRole: 'SDE-I (Frontend)',
   company: 'Codebucket Solutions',
-  location: 'Patna, Bihar, India',
-  email: 'sunnykumar91728@gmail.com',
-  headline: 'I build reliable, intuitive web applications.',
-  intro:
-    'For over two years I’ve delivered frontend features for 4 production apps in MarTech, EdTech and GovTech, built with React, Next.js, TypeScript and Redux Toolkit.',
+  // Where you're based (matches the résumé header), used by the footer, contact section, page descriptions,
+  // share image and JSON-LD. The roles below list where each job is; keep both in step with the résumé.
+  city: 'Patna',
+  region: 'Bihar',
+  country: 'India',
+  email: CONTACT_EMAIL,
+  intro: 'I build React and Next.js applications for student registration, campaign management, and online learning.',
   about: [
-    'I’m a frontend engineer based in Patna, Bihar. I joined Codebucket Solutions as an intern in September 2024 and was promoted to Software Development Engineer I in June 2025. Most of my work is on enterprise apps where several kinds of users share one product: brands and influencers, students and mentors, citizens and officials.',
+    'I joined Codebucket Solutions as an intern in September 2024 and was promoted to Software Development Engineer I in June 2025. Most of my work is on enterprise apps where several kinds of users share one product: brands and influencers, students and mentors, citizens and officials.',
     'In practice that means each role sees only what it needs, long forms guide people step by step with clear validation, and every API call has a proper loading and error state. I build with reusable components and predictable state in Redux Toolkit and RTK Query, so the next feature is easier to add than the last, and I keep layouts responsive across screen sizes.',
   ],
 };
 
 export type SocialId = 'github' | 'linkedin' | 'x' | 'email';
 
-export type SocialLink = {
+type SocialLink = {
   id: SocialId;
   label: string;
   handle: string;
@@ -40,20 +45,37 @@ export const getSocialLink = (id: SocialId): SocialLink => {
   return link;
 };
 
-// Shown under the hero; each figure is stated on the resume
-export const highlights = [
-  { value: '2+ years', label: 'building production React and Next.js apps' },
-  { value: '4 apps', label: 'enterprise products shipped in MarTech, EdTech and GovTech' },
-  { value: '100K+', label: 'application records with server-side pagination and filtering' },
-  { value: '9 months', label: 'from intern to SDE-I at Codebucket' },
+// "What I do" on the home page: four kinds of frontend work, each backed by the experience and case studies below
+export type ServiceIcon = 'code' | 'form' | 'layers' | 'roles';
+
+export const services: { title: string; icon: ServiceIcon; text: string }[] = [
+  {
+    title: 'Web applications',
+    icon: 'code',
+    text: 'I build React and Next.js applications in TypeScript, from reusable components up to full features, with layouts that hold up on every screen size.',
+  },
+  {
+    title: 'Forms & workflows',
+    icon: 'form',
+    text: 'Long registrations and applications, split into clear steps with Formik, React Hook Form, Zod and Yup validation, so people know what is needed before they submit.',
+  },
+  {
+    title: 'State & APIs',
+    icon: 'layers',
+    text: 'Predictable state with Redux Toolkit and RTK Query, REST APIs with proper loading and error states, Razorpay and Cashfree payments, and Socket.IO chat.',
+  },
+  {
+    title: 'Role-based products',
+    icon: 'roles',
+    text: 'One product, several kinds of users: JWT and OTP sign-in, protected routes, and dashboards that show each role only what it needs.',
+  },
 ];
 
-export type Role = {
+type Role = {
   title: string;
   company: string;
-  period: string;
-  start: string; // ISO month, for the <time> element
-  end?: string;
+  start: string; // ISO month ("2025-06"); the page formats it as "Jun 2025"
+  end?: string; // omit while the role is current
   location: string;
   type: string;
   points: string[];
@@ -61,9 +83,8 @@ export type Role = {
 
 export const experience: Role[] = [
   {
-    title: 'Software Development Engineer I (Frontend)',
+    title: 'Software Development Engineer\u00a0I (Frontend)',
     company: 'Codebucket Solutions',
-    period: 'Jun 2025 – Present',
     start: '2025-06',
     location: 'Patna, Bihar',
     type: 'Full-time',
@@ -78,7 +99,6 @@ export const experience: Role[] = [
   {
     title: 'Frontend Developer Intern',
     company: 'Codebucket Solutions',
-    period: 'Sep 2024 – May 2025',
     start: '2024-09',
     end: '2025-05',
     location: 'Patna, Bihar',
@@ -92,10 +112,16 @@ export const experience: Role[] = [
   },
 ];
 
+// Colour family for a project's workflow illustration (see ProjectIllustration.module.css)
+export type IllustrationTone = 'green' | 'violet' | 'blue' | 'clay';
+
 export type CaseStudy = {
   slug: string;
   title: string;
+  searchDescription: string;
   kind: string;
+  // A simplified, made-up sketch of one workflow: no real screens or data from the confidential app
+  illustration: { title: string; steps: string[]; caption: string; tone: IllustrationTone };
   // The user roles the product serves, shown as a row of tabs
   roles: string[];
   problem: string;
@@ -108,9 +134,39 @@ export type CaseStudy = {
 // Company projects: codebases and internal screens are confidential, so these are written case studies
 export const caseStudies: CaseStudy[] = [
   {
+    slug: 'bssb',
+    title: 'Bihar Sanskrit Shiksha Board Portal',
+    searchDescription: 'How Sunny Kumar built student registration, document verification, role-based access and Razorpay workflows for the Bihar Sanskrit Shiksha Board portal.',
+    kind: 'GovTech · Education board portal',
+    illustration: {
+      title: 'Student registration',
+      steps: ['Student details', 'Document upload', 'Application preview', 'Payment status'],
+      caption: 'Institutes review a registration before submitting it.',
+      tone: 'green',
+    },
+    roles: ['Board admin', 'Institute'],
+    problem:
+      'The board needed a web platform for institute registration, student enrollment, document verification, fee payments and board administration.',
+    built: [
+      'Multi-step registration for institutes and students in Formik, with conditional validation.',
+      'Document upload and verification screens with file previews and pre-submission checks.',
+      'Role-based access separating board administrator and institute permissions.',
+      'Razorpay payments with invoice generation and transaction history.',
+    ],
+    outcome: 'Administrators can verify documents, track transactions and export reports to Excel from the same portal.',
+    stack: ['Next.js', 'Redux Toolkit', 'RTK Query', 'Axios', 'Material UI', 'SCSS Modules', 'Formik', 'Razorpay'],
+  },
+  {
     slug: 'influency',
     title: 'Influency Dashboard',
-    kind: 'MarTech SaaS',
+    searchDescription: 'How Sunny Kumar built role-based dashboards, API caching, Cashfree payments and real-time chat for the Influency campaign platform.',
+    kind: 'MarTech · Campaign management SaaS',
+    illustration: {
+      title: 'Campaign builder',
+      steps: ['Campaign details', 'Deliverables', 'Creator offer', 'Review campaign'],
+      caption: 'Brands define the work and the offer before publishing.',
+      tone: 'violet',
+    },
     roles: ['Brand', 'Influencer', 'Admin'],
     problem:
       'Brands, influencers and platform admins needed one product for campaign management, creator discovery, content approval, payments and real-time communication.',
@@ -127,12 +183,19 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'education-connect',
     title: 'Education Connect',
+    searchDescription: 'How Sunny Kumar built four role-based dashboards, protected lesson viewing, OTP sign-in and subscription workflows for Education Connect.',
     kind: 'EdTech · Learning management system',
+    illustration: {
+      title: 'Learning platform',
+      steps: ['Role-based sign-in', 'Course library', 'Lesson viewer', 'Progress and analytics'],
+      caption: 'Dashboards give each role a different view of the platform.',
+      tone: 'blue',
+    },
     roles: ['Student', 'Mentor', 'School admin', 'Platform admin'],
     problem:
       'Schools needed one learning platform for four kinds of users, with protected course content, subscriptions and institutional analytics.',
     built: [
-      'Modular dashboards for 4 roles, each with its own navigation, permissions and analytics.',
+      'Modular dashboards for four roles, each with its own navigation, permissions and analytics.',
       'A secure PDF viewer and video streaming interface for protected content, with progressive loading.',
       'OTP sign-in with automatic token renewal.',
       'Subscription management: plan selection, payment and usage tracking for institutions.',
@@ -141,25 +204,16 @@ export const caseStudies: CaseStudy[] = [
     stack: ['React', 'Vite', 'Redux Toolkit', 'RTK Query', 'Tailwind CSS', 'Formik', 'Yup'],
   },
   {
-    slug: 'bssb',
-    title: 'Bihar Sanskrit Shiksha Board Portal',
-    kind: 'GovTech · Next.js',
-    roles: ['Board admin', 'Institute'],
-    problem:
-      'The board needed a web platform for institute registration, student enrollment, document verification, fee payments and board administration.',
-    built: [
-      'Multi-step registration for institutes and students in Formik, with conditional validation.',
-      'Document upload and verification screens with file previews and pre-submission checks.',
-      'Role-based access separating board administrator and institute permissions.',
-      'Razorpay payments with invoice generation and transaction history.',
-    ],
-    outcome: 'Administrators can verify documents, track transactions and export reports to Excel from the same portal.',
-    stack: ['Next.js', 'Redux Toolkit', 'RTK Query', 'Axios', 'Material UI', 'SCSS Modules', 'Formik', 'Razorpay'],
-  },
-  {
     slug: 'bhumi-rupantaran',
     title: 'Bhumi Rupantaran',
+    searchDescription: 'How Sunny Kumar built a land-use conversion wizard and dashboards for citizens and officers, with server-side filtering across 100K+ records.',
     kind: 'GovTech · Land-use conversion',
+    illustration: {
+      title: 'Land-use conversion',
+      steps: ['Land information', 'Applicant details', 'Review application', 'Track status'],
+      caption: 'Applicants can track progress after submitting a request.',
+      tone: 'clay',
+    },
     roles: ['Citizen', 'Revenue officer'],
     problem: 'Land-use conversion applications from citizens were handled manually on paper by land revenue officials.',
     built: [
@@ -178,9 +232,22 @@ export type SmallProject = {
   description: string;
   stack: string[];
   links: { label: string; href: string }[];
+  screenshot?: { image: StaticImageData; alt: string; caption: string };
 };
 
 export const moreWork: SmallProject[] = [
+  {
+    title: 'Task Tracker',
+    kind: 'Personal · Frontend',
+    description: 'Role-based task tracker with Admin and Developer dashboards, a drag-and-drop task board and progress charts.',
+    stack: ['React', 'Redux Toolkit', 'react-beautiful-dnd', 'Chart.js', 'JSON Server'],
+    screenshot: {
+      image: taskTrackerScreenshot,
+      alt: 'Task Tracker developer board with tasks in To Do, In Progress, and Done columns',
+      caption: 'Developer task board with sample assignments',
+    },
+    links: [{ label: 'Code', href: 'https://github.com/sunnykumar-devhub/TaskTracker' }],
+  },
   {
     title: 'Abhiyan Basera Public Portal',
     kind: 'GovTech · Codebucket',
@@ -207,13 +274,6 @@ export const moreWork: SmallProject[] = [
       { label: 'API', href: 'https://github.com/sunnykumar-devhub/SSRStyles' },
     ],
   },
-  {
-    title: 'Task Tracker',
-    kind: 'Personal · Frontend',
-    description: 'Role-based task tracker with Admin and Developer dashboards, a drag-and-drop task board and progress charts.',
-    stack: ['React', 'Redux Toolkit', 'React DnD', 'Chart.js', 'JSON Server'],
-    links: [{ label: 'Code', href: 'https://github.com/sunnykumar-devhub/TaskTracker' }],
-  },
 ];
 
 export const skillGroups = [
@@ -239,7 +299,8 @@ export const education = {
   degree: 'Bachelor of Computer Applications (BCA)',
   school: 'Presidency College, Bengaluru',
   university: 'Bengaluru City University',
-  period: '2021 – 2024',
+  start: '2021',
+  end: '2024',
   detail: 'CGPA 8.2 / 10',
 };
 

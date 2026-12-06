@@ -1,0 +1,356 @@
+/* Name link on pages other than home: sits at the top of the page and scrolls away with it */
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1000;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  height: 88px;
+}
+
+/* ---------- Menu button (fixed, top right) ---------- */
+
+.toggle {
+  position: fixed;
+  top: 18px;
+  right: 16px;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: #ffffff;
+  transition: background-color 0.3s;
+  /* Own view-transition layer, so page content animating between routes passes under it */
+  view-transition-name: menu-toggle;
+}
+
+/* Once the page scrolls, a dark disc keeps the lines readable over any section */
+.toggleScrolled {
+  background-color: rgba(11, 17, 28, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.toggle:hover {
+  background-color: rgba(11, 17, 28, 0.92);
+}
+
+/* Three lines drawn from one element and its shadows */
+.lines {
+  width: 26px;
+  height: 2px;
+  background-color: currentColor;
+  box-shadow:
+    0 -8px 0 currentColor,
+    0 8px 0 currentColor;
+  transition: box-shadow 0.2s;
+}
+
+.toggle:hover .lines {
+  box-shadow:
+    0 -9px 0 currentColor,
+    0 9px 0 currentColor;
+}
+
+.desktopNav {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .toggle {
+    display: none;
+  }
+
+  .desktopNav {
+    position: fixed;
+    top: 22px;
+    right: clamp(24px, 4vw, 64px);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 5px;
+    border: 1px solid #b8d6ff38;
+    border-radius: 999px;
+    background:
+      linear-gradient(120deg, #6aa9ff15, #b5a1ef15),
+      #0d153dd9;
+    box-shadow: 0 8px 28px #090e3029, inset 0 1px #d6e8ff14;
+    backdrop-filter: blur(12px);
+  }
+
+  .desktopScrolled {
+    border-color: #b8d6ff26;
+    background: #10172af5;
+    box-shadow: 0 8px 24px #080d2040;
+  }
+
+  .desktopLink {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    color: #eef3ff;
+    font-size: 0.925rem;
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .desktopLink:hover {
+    background-color: #d2e3ff15;
+    color: #ffffff;
+  }
+
+  .desktopLink[aria-current] {
+    color: #bbf2ff;
+  }
+
+  .desktopLink[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto 42% 6px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: currentColor;
+  }
+
+  .resume {
+    margin-inline-start: 4px;
+    background-color: #b9e2ff21;
+    color: #d8f6ff;
+    box-shadow: inset 0 0 0 1px #b9e2ff29;
+  }
+
+  .resume:hover {
+    background-color: #b9e2ff38;
+  }
+}
+
+@media (scripting: none) and (max-width: 999px) {
+  .toggle {
+    display: none;
+  }
+
+  .desktopNav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+  }
+
+  .desktopLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+}
+
+/* ---------- Dot nav (home page, when the outer gutter has room) ---------- */
+
+.dots {
+  display: none;
+}
+
+@media (min-width: 1360px) {
+  .dots {
+    position: fixed;
+    top: 50%;
+    right: 12px;
+    z-index: 1050;
+    display: block;
+    transform: translateY(-50%);
+  }
+}
+
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+}
+
+.dot::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background-color: rgba(200, 200, 200, 0.55);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  transition:
+    background-color 0.2s,
+    transform 0.2s;
+}
+
+.dot:hover::before {
+  background-color: #ffffff;
+}
+
+.dot[aria-current]::before {
+  background-color: var(--accent);
+  transform: scale(1.15);
+}
+
+/* Section name, shown to the left of the dot on hover or keyboard focus (always in the accessible name) */
+.dotLabel {
+  position: absolute;
+  right: 40px;
+  top: 50%;
+  padding: 3px 10px;
+  background-color: rgba(11, 17, 28, 0.9);
+  color: #ffffff;
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+}
+
+.dot:hover .dotLabel,
+.dot:focus-visible .dotLabel {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* ---------- Full-screen menu (native <dialog>) ---------- */
+
+.menu {
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #ffffff;
+  overflow-y: auto;
+}
+
+.menu[open] {
+  display: grid;
+  animation: fade-in 0.3s var(--ease-out);
+}
+
+.menu::backdrop {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.close {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: #ffffff;
+  transition: background-color 0.2s;
+}
+
+.close:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (min-width: 900px) {
+  .close {
+    top: 28px;
+    right: 28px;
+  }
+}
+
+.menuPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 96px 24px 48px;
+  text-align: center;
+}
+
+.menuName {
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.menuList {
+  display: grid;
+  gap: 4px;
+}
+
+.menuLink {
+  display: inline-block;
+  padding: 8px 12px;
+  font-family: var(--font-head);
+  font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  transition: color 0.2s;
+}
+
+.menuLink:hover,
+.menuLink[aria-current],
+.menuLink[data-active] {
+  color: #ffffff;
+}
+
+.menuLink[aria-current],
+.menuLink[data-active] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
+.menuActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.kbd {
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+/* Social icons inherit white on the gradient */
+.menuSocial :global(.icon-btn) {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.menuSocial :global(.icon-btn):hover {
+  color: #ffffff;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

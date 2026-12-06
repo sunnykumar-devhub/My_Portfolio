@@ -1,14 +1,24 @@
-import type { Metadata } from 'next';
 import AboutDetailedContainer from '../../src/Containers/AboutDetailedContainer';
+import JsonLd from '../../src/Components/Common/JsonLd';
+import { pageMetadata } from '../../src/lib/seo';
+import { breadcrumbJsonLd, profilePageJsonLd } from '../../src/lib/structuredData';
+import { profile } from '../../src/data/profile';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'About',
-  description: 'About Sunny Kumar, a frontend engineer in Patna: approach, experience at Codebucket Solutions, skills, education and certifications.',
-  alternates: { canonical: '/about' },
-};
+  description:
+    `About Sunny Kumar, a frontend developer in ${profile.city}, ${profile.country}: how he works, experience at Codebucket Solutions, skills, education and certifications.`,
+  path: '/about',
+});
 
 const AboutPage = () => {
-  return <AboutDetailedContainer />;
+  return (
+    <>
+      <JsonLd data={profilePageJsonLd('/about')} />
+      <JsonLd data={breadcrumbJsonLd('About', '/about')} />
+      <AboutDetailedContainer />
+    </>
+  );
 };
 
 export default AboutPage;

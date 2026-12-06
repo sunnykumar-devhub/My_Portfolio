@@ -1,0 +1,44 @@
+.footer {
+  margin-top: auto;
+  padding-block: 56px 48px;
+  border-top: 1px solid #a1bbdc22;
+  background: linear-gradient(105deg, #112e3b, #152446 53%, #291d49);
+  color: #ffffff;
+}
+
+.inner {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.copy {
+  font-size: 1rem;
+}
+
+.credit {
+  font-size: 0.85rem;
+}
+
+/* White icons on the gradient */
+.social :global(.icon-btn) {
+  width: 48px;
+  height: 48px;
+  color: #ffffff;
+}
+
+.social :global(.icon-btn) svg {
+  width: 26px;
+  height: 26px;
+}
+
+.social :global(.icon-btn):hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.credit a:hover {
+  color: #ffffff;
+  text-decoration-thickness: 2px;
+}

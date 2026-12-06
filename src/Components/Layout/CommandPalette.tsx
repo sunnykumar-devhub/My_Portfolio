@@ -1,27 +1,24 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Box, Dialog, InputBase, Snackbar, Alert, Typography } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import EastIcon from '@mui/icons-material/East';
-import NorthEastIcon from '@mui/icons-material/NorthEast';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import SocialIcon from '../Common/SocialIcon';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import Icon, { type IconName } from '../Common/Icon';
+import Toast from '../Common/Toast';
 import { contactNav, navItems, pageRoutes } from '../../config/navigation';
 import { CONTACT_EMAIL, RESUME_FILENAME, RESUME_URL } from '../../config/site';
-import { socialLinks } from '../../data/profile';
-import { colors } from '../../theme';
+import { copyEmail, type CopyResult } from '../../lib/copyEmail';
+import { goToSection } from '../../lib/goToSection';
+import { caseStudies, socialLinks } from '../../data/profile';
+import styles from './CommandPalette.module.css';
 
 type Command = {
   id: string;
   group: 'Sections' | 'Pages' | 'Actions' | 'Links';
   label: string;
-  // Extra words the search matches on, so "cv" finds the resume and "work" finds projects
+  // Extra words the search matches on, so "cv" finds the résumé and "work" finds projects
   keywords?: string;
-  icon: React.ReactNode;
-  run: (ctx: { navigate: (href: string) => void; notify: (message: string) => void }) => void;
+  icon: IconName;
+  run: (ctx: { navigate: (href: string) => void; notify: (result: CopyResult) => void }) => void;
 };
 
 const openExternal = (href: string) => window.open(href, '_blank', 'noopener,noreferrer');
@@ -32,7 +29,7 @@ const commands: Command[] = [
     group: 'Sections',
     label: item.label,
     keywords: item.id === 'work' ? 'projects portfolio case studies' : undefined,
-    icon: <EastIcon fontSize="small" />,
+    icon: 'arrowRight',
     run: ({ navigate }) => navigate(item.href),
   })),
   ...pageRoutes.map<Command>((route) => ({
@@ -40,20 +37,25 @@ const commands: Command[] = [
     group: 'Pages',
     label: route.label,
     keywords: route.path,
-    icon: <EastIcon fontSize="small" />,
+    icon: 'arrowRight',
     run: ({ navigate }) => navigate(route.path),
+  })),
+  ...caseStudies.map<Command>((study) => ({
+    id: `case:${study.slug}`,
+    group: 'Pages',
+    label: `${study.title} case study`,
+    keywords: `${study.slug.replace(/-/g, ' ')} ${study.kind} project`,
+    icon: 'arrowRight',
+    run: ({ navigate }) => navigate(`/projects/${study.slug}`),
   })),
   {
     id: 'action:copy-email',
     group: 'Actions',
     label: 'Copy email address',
     keywords: `${CONTACT_EMAIL} mail contact`,
-    icon: <ContentCopyIcon fontSize="small" />,
+    icon: 'copy',
     run: ({ notify }) => {
-      navigator.clipboard.writeText(CONTACT_EMAIL).then(
-        () => notify('Email address copied'),
-        () => notify(CONTACT_EMAIL)
-      );
+      copyEmail().then(notify);
     },
   },
   ...(RESUME_URL
@@ -61,9 +63,9 @@ const commands: Command[] = [
         {
           id: 'action:resume',
           group: 'Actions',
-          label: 'Download resume (PDF)',
-          keywords: 'cv',
-          icon: <DescriptionOutlinedIcon fontSize="small" />,
+          label: 'Download résumé (PDF)',
+          keywords: 'cv resume',
+          icon: 'document',
           run: () => {
             const a = document.createElement('a');
             a.href = RESUME_URL as string;
@@ -80,30 +82,29 @@ const commands: Command[] = [
       group: 'Links',
       label: link.label,
       keywords: link.handle,
-      icon: <SocialIcon id={link.id} />,
+      icon: link.id,
       run: () => openExternal(link.href),
     })),
 ];
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void };
 
-// ⌘K / Ctrl+K quick switcher: jump to a page or section, copy the email, open the resume or a profile
+// ⌘K / Ctrl+K quick switcher (opened by the Header): jump to a section or page, copy the email, get the résumé
+// or open a profile. A native modal <dialog>, so focus is trapped and Escape closes it.
 const CommandPalette: React.FC<Props> = ({ open, onOpenChange }) => {
   const router = useRouter();
+  const pathname = usePathname();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<CopyResult | null>(null);
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        onOpenChange(!open);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onOpenChange]);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
 
   const results = useMemo(() => {
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -113,186 +114,119 @@ const CommandPalette: React.FC<Props> = ({ open, onOpenChange }) => {
     });
   }, [query]);
 
-  const close = () => {
+  // Runs for every way of closing (Escape, backdrop click, running a command), so the state always resets
+  const handleClose = () => {
     onOpenChange(false);
     setQuery('');
     setActiveIndex(0);
   };
 
   const runCommand = (cmd: Command) => {
-    close();
-    cmd.run({ navigate: (href) => router.push(href), notify: setNotice });
+    dialogRef.current?.close();
+    // A section of the page already open scrolls in place and takes focus; anything else is a route change
+    const navigate = (href: string) => {
+      if (pathname === '/' && href.startsWith('/#') && goToSection(href.slice(2))) return;
+      router.push(href);
+    };
+    cmd.run({ navigate, notify: setNotice });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const step = e.key === 'ArrowDown' ? 1 : -1;
-      setActiveIndex((i) => (results.length ? (i + step + results.length) % results.length : 0));
+      if (!results.length) return;
+      const next = (activeIndex + step + results.length) % results.length;
+      setActiveIndex(next);
+      document.getElementById(`cmd-${results[next].id}`)?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter' && results[activeIndex]) {
       e.preventDefault();
       runCommand(results[activeIndex]);
     }
   };
 
+  const clearNotice = useCallback(() => setNotice(null), []);
   const activeId = results[activeIndex] ? `cmd-${results[activeIndex].id}` : undefined;
 
   return (
     <>
-      <Dialog
-        open={open}
-        onClose={close}
-        fullWidth
-        maxWidth="sm"
-        aria-label="Command palette"
-        sx={{ '& .MuiDialog-container': { alignItems: 'flex-start' } }}
-        slotProps={{
-          paper: {
-            sx: {
-              mt: { xs: 8, md: '14vh' },
-              mx: 2,
-              width: 'calc(100% - 32px)',
-              borderRadius: '16px',
-              border: `1px solid ${colors.borderStrong}`,
-              backgroundColor: colors.surface,
-              boxShadow: '0 30px 90px rgba(0, 0, 0, 0.55)',
-              overflow: 'hidden',
-            },
-          },
-          backdrop: { sx: { backgroundColor: 'rgba(8, 8, 9, 0.7)' } },
-        }}
+      <dialog
+        ref={dialogRef}
+        aria-label="Search"
+        className={styles.dialog}
+        onClose={handleClose}
+        onClick={(e) => e.target === e.currentTarget && dialogRef.current?.close()}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2.5, borderBottom: `1px solid ${colors.border}` }}>
-          <SearchIcon sx={{ color: colors.muted }} />
-          <InputBase
-            autoFocus
-            fullWidth
-            placeholder="Search pages, actions and links..."
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setActiveIndex(0);
-            }}
-            onKeyDown={handleKeyDown}
-            inputProps={{
-              role: 'combobox',
-              'aria-label': 'Search commands',
-              'aria-expanded': true,
-              'aria-controls': 'command-list',
-              'aria-activedescendant': activeId,
-              'aria-autocomplete': 'list',
-            }}
-            sx={{ py: 2, fontSize: '1rem', color: colors.text }}
-          />
-          <Kbd>esc</Kbd>
-        </Box>
+        <div className={styles.panel}>
+          <div className={styles.searchRow}>
+            <Icon name="search" />
+            <input
+              autoFocus
+              type="text"
+              placeholder="Search pages, actions and links..."
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActiveIndex(0);
+              }}
+              onKeyDown={handleKeyDown}
+              role="combobox"
+              aria-label="Search commands"
+              aria-expanded={results.length > 0}
+              aria-controls="command-list"
+              aria-activedescendant={activeId}
+              aria-autocomplete="list"
+              className={styles.input}
+            />
+            <kbd className={styles.kbd}>esc</kbd>
+          </div>
 
-        <Box id="command-list" role="listbox" aria-label="Commands" sx={{ maxHeight: 380, overflowY: 'auto', p: 1 }}>
-          {results.length === 0 && (
-            <Typography sx={{ color: colors.muted, textAlign: 'center', py: 5, fontSize: '0.95rem' }}>
-              No results for &ldquo;{query}&rdquo;
-            </Typography>
-          )}
-          {results.map((cmd, i) => {
-            const showGroup = i === 0 || results[i - 1].group !== cmd.group;
-            const active = i === activeIndex;
-            return (
-              <React.Fragment key={cmd.id}>
-                {showGroup && (
-                  <Typography
-                    aria-hidden
-                    className="mono"
-                    sx={{ px: 1.5, pt: i === 0 ? 1 : 2, pb: 0.75, fontSize: '0.72rem', color: colors.subtle, letterSpacing: '0.04em' }}
-                  >
-                    {cmd.group.toLowerCase()}
-                  </Typography>
-                )}
-                <Box
-                  id={`cmd-${cmd.id}`}
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => runCommand(cmd)}
-                  onMouseMove={() => setActiveIndex(i)}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.5,
-                    px: 1.5,
-                    py: 1.25,
-                    borderRadius: '10px',
-                    cursor: 'pointer',
-                    color: active ? colors.text : colors.muted,
-                    backgroundColor: active ? colors.surfaceHover : 'transparent',
-                    '& svg': { color: active ? colors.accent : colors.subtle },
-                  }}
-                >
-                  {cmd.icon}
-                  <Box component="span" sx={{ flex: 1, fontSize: '0.95rem' }}>
-                    {cmd.label}
-                  </Box>
-                  {cmd.group === 'Links' && <NorthEastIcon sx={{ fontSize: 16 }} />}
-                </Box>
-              </React.Fragment>
-            );
-          })}
-        </Box>
+          <div id="command-list" role="listbox" aria-label="Commands" className={styles.list} hidden={results.length === 0}>
+            {(['Sections', 'Pages', 'Actions', 'Links'] as const).map((group) => {
+              const grouped = results.filter((cmd) => cmd.group === group);
+              if (!grouped.length) return null;
 
-        <Box
-          sx={{
-            display: { xs: 'none', sm: 'flex' },
-            gap: 2,
-            px: 2.5,
-            py: 1.25,
-            borderTop: `1px solid ${colors.border}`,
-            color: colors.subtle,
-            fontSize: '0.75rem',
-          }}
-        >
-          <span>
-            <Kbd>↑</Kbd> <Kbd>↓</Kbd> to navigate
-          </span>
-          <span>
-            <Kbd>↵</Kbd> to select
-          </span>
-        </Box>
-      </Dialog>
+              return (
+                <div key={group} role="group" aria-label={group}>
+                  <p aria-hidden className={styles.group}>{group}</p>
+                  {grouped.map((cmd) => {
+                    const index = results.indexOf(cmd);
+                    return (
+                      <div
+                        key={cmd.id}
+                        id={`cmd-${cmd.id}`}
+                        role="option"
+                        aria-selected={index === activeIndex}
+                        onClick={() => runCommand(cmd)}
+                        onMouseMove={() => setActiveIndex(index)}
+                        className={styles.option}
+                      >
+                        <Icon name={cmd.icon} />
+                        <span className={styles.optionLabel}>{cmd.label}</span>
+                        {group === 'Links' && <Icon name="external" size={16} />}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+          {results.length === 0 && <p role="status" className={styles.empty}>No results for &ldquo;{query}&rdquo;</p>}
 
-      <Snackbar
-        open={notice !== null}
-        autoHideDuration={3000}
-        onClose={() => setNotice(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        {notice ? (
-          <Alert onClose={() => setNotice(null)} severity="success" variant="filled" sx={{ fontWeight: 600 }}>
-            {notice}
-          </Alert>
-        ) : undefined}
-      </Snackbar>
+          <div className={styles.hints}>
+            <span>
+              <kbd className={styles.kbd}>↑</kbd> <kbd className={styles.kbd}>↓</kbd> to navigate
+            </span>
+            <span>
+              <kbd className={styles.kbd}>↵</kbd> to select
+            </span>
+          </div>
+        </div>
+      </dialog>
+
+      <Toast message={notice?.message ?? null} tone={notice?.tone} onDone={clearNotice} duration={notice?.tone === 'error' ? null : 3000} />
     </>
   );
 };
-
-export const Kbd: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Box
-    component="kbd"
-    className="mono"
-    sx={{
-      display: 'inline-block',
-      minWidth: 20,
-      px: 0.75,
-      py: '1px',
-      fontSize: '0.7rem',
-      lineHeight: 1.6,
-      textAlign: 'center',
-      color: colors.muted,
-      borderRadius: '5px',
-      border: `1px solid ${colors.borderStrong}`,
-      backgroundColor: 'rgba(237, 232, 223, 0.04)',
-    }}
-  >
-    {children}
-  </Box>
-);
 
 export default CommandPalette;

@@ -1,0 +1,295 @@
+.hero {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  overflow: hidden;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* A soft bloom of light behind the name, rising with the line */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 38% 26% at 50% 44%, rgba(79, 211, 222, 0.2), transparent 70%);
+  animation: hero-bloom 1.8s var(--ease-out) 0.3s both;
+}
+
+.content {
+  /* Name size, and the gap from the name's box to the line (clears descenders like the y) */
+  --name-size: clamp(3rem, 1.6rem + 6vw, 4.75rem);
+  --line-gap: calc(var(--name-size) * 0.16);
+  padding-block: 120px 160px;
+}
+
+/* ---------- Opening sequence ---------- */
+
+/* The name's box carries the line, so the line sits just under the name and runs 1em past each end */
+.title {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-size: var(--name-size);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.title::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--line-gap));
+  left: -1em;
+  width: calc(100% + 2em);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-hover) 18%, #ffffff 50%, var(--accent-hover) 82%, transparent);
+  box-shadow: 0 0 14px 1px rgba(79, 211, 222, 0.6);
+  transform: scaleX(0);
+  animation: hero-line 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both;
+}
+
+/* Masks: the name is clipped at the line's top edge, the role at its bottom edge */
+.clip {
+  display: block;
+  overflow: hidden;
+}
+
+/* Room for descenders inside the mask, without moving the layout */
+.title .clip {
+  padding-bottom: var(--line-gap);
+  margin-bottom: calc(var(--line-gap) * -1);
+}
+
+/* The role's mask starts at the line, so it drops out from just under it */
+.title + .clip {
+  margin-top: calc(var(--line-gap) + 2px);
+}
+
+/* Each word rises out of the line, sharpening from a slight blur (delays staggered inline) */
+.word {
+  display: inline-block;
+  animation: hero-rise 0.6s var(--ease-out) 0.7s both;
+}
+
+.drop {
+  animation: hero-drop 0.55s var(--ease-out) 0.8s both;
+}
+
+.role {
+  padding-top: 16px;
+  font-family: var(--font-head);
+  font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.intro {
+  max-width: 40ch;
+  margin: 20px auto 0;
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  font-weight: 300;
+  line-height: 1.6;
+  color: #ffffff;
+  animation: hero-intro 0.6s var(--ease-out) 1.1s both;
+}
+
+/* Grows out from the centre, holds while the text appears, then retracts to the centre */
+@keyframes hero-line {
+  0%,
+  100% {
+    transform: scaleX(0);
+  }
+  40%,
+  60% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(125%);
+    filter: blur(6px);
+  }
+  to {
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes hero-drop {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Starts barely visible rather than at 0, so the browser still counts its first paint (LCP) */
+@keyframes hero-intro {
+  from {
+    opacity: 0.01;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Mountains settle up into place, the far ridge a beat after the near one */
+.ridgeBack,
+.ridgeFront {
+  animation: hero-ridge 1.6s var(--ease-out) both;
+}
+
+.ridgeFront {
+  animation-delay: 0.15s;
+}
+
+.ridgeBack {
+  animation-delay: 0.35s;
+}
+
+@keyframes hero-ridge {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The cue nudges twice after it appears, then rests */
+@keyframes hero-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* As the page scrolls, the hero text lifts and fades away, like the reference */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .content {
+      animation: hero-out linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 75svh;
+    }
+  }
+}
+
+@keyframes hero-out {
+  to {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ridge {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 160px;
+  pointer-events: none;
+}
+
+.cue {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  color: #ffffff;
+  transform: translateX(-50%);
+  animation: hero-fade 0.6s ease 1.4s both;
+}
+
+.cueIcon,
+.cueLabel {
+  transition: opacity 0.24s ease;
+}
+
+.cueIcon {
+  animation: hero-nudge 1.6s ease-in-out 2s 2;
+}
+
+.cueLabel {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-family: var(--font-head);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.cue:focus-visible .cueIcon {
+  opacity: 0;
+}
+
+.cue:focus-visible .cueLabel {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cue:hover .cueIcon {
+    opacity: 0;
+  }
+
+  .cue:hover .cueLabel {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 900px) {
+  .ridge {
+    height: 220px;
+  }
+
+  .cue {
+    bottom: 56px;
+  }
+}

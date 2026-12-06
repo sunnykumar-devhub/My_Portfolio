@@ -1,157 +1,67 @@
 import React from 'react';
-import Image from 'next/image';
-import { Box, Container, Typography, Stack, Button } from '@mui/material';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
-import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
-import SocialLinks from '../../Components/Common/SocialLinks';
-import LinkButton from '../../Components/Common/LinkButton';
-import LocalTime from '../../Components/Common/LocalTime';
-import { RESUME_FILENAME, RESUME_URL } from '../../config/site';
-import { highlights, profile } from '../../data/profile';
-import { colors } from '../../theme';
+import { profile } from '../../data/profile';
+import styles from './Hero.module.css';
 
-// Staggered CSS entrance (globals.css), so the hero is visible as soon as the HTML arrives
-const enter = (delay: number) => ({ className: 'enter', style: { animationDelay: `${delay}s` } });
+// Opening sequence, after v2.brittanychiang.com: a line of light draws out under the name, the name
+// rises out of it word by word while the role drops down out of it, then the line retracts. The intro,
+// the mountains and the scroll cue settle in after. Pure CSS, so it also plays without JavaScript;
+// reduced motion jumps straight to the end state.
+const words = profile.name.split(' ');
 
-const Hero: React.FC = () => {
-  const [lead, emphasis, tail] = ['I build reliable, ', 'intuitive', ' web applications.'];
-
-  return (
-    <Box component="section" id="hero" aria-labelledby="hero-title" sx={{ pt: { xs: 5, md: 7 }, pb: { xs: 8, md: 10 } }}>
-      <Container maxWidth="lg">
-        <Box
-          sx={{
-            display: 'grid',
-            // minmax(0, …) lets the tracks shrink on narrow screens instead of widening the page
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 7fr) minmax(0, 4fr)' },
-            gap: { xs: 6, md: 8 },
-            alignItems: 'center',
-          }}
-        >
-          <Box>
-            <div {...enter(0)}>
-              <Box
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 1.25,
-                  mb: { xs: 3, md: 4 },
-                  px: 1.5,
-                  py: 0.75,
-                  borderRadius: 999,
-                  border: `1px solid ${colors.border}`,
-                  color: colors.muted,
-                  fontSize: '0.85rem',
-                }}
-              >
-                <Box component="span" aria-hidden sx={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: colors.accent }} />
-                {profile.shortRole} at {profile.company}
-              </Box>
-            </div>
-
-            <Typography
-              {...enter(0.08)}
-              variant="h1"
-              id="hero-title"
-              sx={{ fontSize: { xs: '2.6rem', sm: '3.6rem', md: '4.4rem' }, lineHeight: 1.02, mb: 3 }}
-            >
-              <Box
-                component="span"
-                sx={{ display: 'block', mb: { xs: 1.5, md: 2 }, fontSize: { xs: '1.15rem', md: '1.35rem' }, letterSpacing: '-0.02em', lineHeight: 1.3 }}
-              >
-                {profile.name}
-                <Box component="span" sx={{ color: colors.muted, fontWeight: 400 }}>
-                  , frontend engineer.
-                </Box>
-              </Box>
-              {lead}
-              <Box component="span" className="serif" sx={{ color: colors.accent, fontSize: '1.08em' }}>
-                {emphasis}
-              </Box>
-              {tail}
-            </Typography>
-
-            <Typography
-              {...enter(0.16)}
-              sx={{ color: colors.muted, fontSize: { xs: '1.05rem', md: '1.15rem' }, lineHeight: 1.7, maxWidth: 600, mb: 4.5 }}
-            >
-              {profile.intro}
-            </Typography>
-
-            <Stack {...enter(0.24)} direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 4.5 }}>
-              <LinkButton href="/#work" variant="contained" color="primary" size="large" endIcon={<ArrowDownwardIcon />}>
-                View my work
-              </LinkButton>
-              {RESUME_URL && (
-                <Button href={RESUME_URL} download={RESUME_FILENAME} variant="outlined" size="large" startIcon={<FileDownloadOutlinedIcon />}>
-                  Download resume
-                </Button>
-              )}
-            </Stack>
-
-            <div {...enter(0.32)}>
-              <SocialLinks ids={['github', 'linkedin', 'email']} variant="outlined" />
-            </div>
-          </Box>
-
-          <Box {...enter(0.2)} component="figure" sx={{ maxWidth: { xs: 360, md: 'none' }, width: '100%', justifySelf: { xs: 'start', md: 'stretch' } }}>
-            <Box
-              sx={{
-                position: 'relative',
-                aspectRatio: '4 / 5',
-                borderRadius: '18px',
-                overflow: 'hidden',
-                border: `1px solid ${colors.border}`,
-                backgroundColor: colors.surface,
-              }}
-            >
-              <Image
-                src="/sunny.png"
-                alt="Portrait of Sunny Kumar"
-                fill
-                priority
-                sizes="(max-width: 900px) 360px, 400px"
-                style={{ objectFit: 'cover', objectPosition: '50% 30%' }}
-              />
-            </Box>
-            <Box
-              component="figcaption"
-              sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, pt: 1.75, fontSize: '0.82rem', color: colors.subtle }}
-              className="mono"
-            >
-              <span>Patna, India</span>
-              <LocalTime />
-            </Box>
-          </Box>
-        </Box>
-
-        <Box
-          {...enter(0.4)}
-          component="dl"
-          sx={{
-            mt: { xs: 8, md: 7 },
-            display: 'grid',
-            gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
-            columnGap: { xs: 3, md: 5 },
-            rowGap: 4,
-            borderTop: `1px solid ${colors.border}`,
-            pt: 4,
-          }}
-        >
-          {highlights.map((item) => (
-            <Box key={item.value} sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-              <Typography component="dt" sx={{ fontSize: { xs: '1.5rem', md: '1.75rem' }, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.2 }}>
-                {item.value}
-              </Typography>
-              <Typography component="dd" sx={{ color: colors.muted, fontSize: '0.9rem', lineHeight: 1.5 }}>
-                {item.label}
-              </Typography>
-            </Box>
+const Hero: React.FC = () => (
+  <section id="hero" aria-labelledby="hero-title" className={`sky ${styles.hero}`}>
+    <div className={`container ${styles.content}`}>
+      <h1 id="hero-title" className={`serif ${styles.title}`}>
+        <span className={styles.clip}>
+          {words.map((word, i) => (
+            <React.Fragment key={word}>
+              {i > 0 && ' '}
+              <span className={styles.word} style={{ animationDelay: `${0.7 + i * 0.12}s` }}>
+                {word}
+              </span>
+            </React.Fragment>
           ))}
-        </Box>
-      </Container>
-    </Box>
-  );
-};
+        </span>
+      </h1>
+      <div className={styles.clip}>
+        <p className={`${styles.role} ${styles.drop}`}>Frontend Developer · {profile.company}</p>
+      </div>
+      <p className={styles.intro}>{profile.intro}</p>
+    </div>
+
+    <svg aria-hidden viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" className={styles.ridge}>
+      <path
+        className={styles.ridgeBack}
+        d="M0 160 L90 132 L170 150 L260 104 L330 128 L420 92 L500 120 L590 84 L640 98 L720 60 L790 96 L860 78 L950 118 L1040 70 L1110 52 L1180 88 L1260 76 L1340 110 L1440 96 V220 H0 Z"
+        fill="rgba(8, 24, 64, 0.35)"
+      />
+      <path
+        className={styles.ridgeFront}
+        d="M0 196 L120 170 L210 184 L330 150 L420 172 L520 146 L610 170 L700 158 L800 180 L900 150 L1010 176 L1120 142 L1220 168 L1330 150 L1440 172 V220 H0 Z"
+        fill="rgba(6, 16, 44, 0.55)"
+      />
+    </svg>
+
+    <a href="#about" className={styles.cue} aria-label="Learn more about Sunny Kumar">
+      <svg className={styles.cueIcon} aria-hidden="true" viewBox="0 0 36 36" width="34" height="34" fill="none">
+        <path d="m4 28 8-9 4 4 7-9 9 14H4Z" fill="currentColor" fillOpacity=".14" />
+        <path
+          d="m4 28 8-9 4 4 7-9 9 14M8 28h20"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M14 5c0 3 2 5 5 5-3 0-5 2-5 5 0-3-2-5-5-5 3 0 5-2 5-5Z" fill="currentColor" />
+      </svg>
+      <span className={styles.cueLabel} aria-hidden="true">
+        Learn more
+        <svg viewBox="0 0 36 22" width="36" height="22" fill="none">
+          <path d="m2 3 16 16L34 3" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      </span>
+    </a>
+  </section>
+);
 
 export default Hero;

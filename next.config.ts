@@ -1,17 +1,27 @@
 import type { NextConfig } from 'next';
 
-// Baseline hardening for every response. No CSP yet: MUI/Emotion and the JSON-LD script inject inline code,
-// so a CSP would need nonces, which would make every page dynamic instead of static.
+// Enforce document-level CSP directives while retaining the prerendered Next.js runtime.
+// form-action allows the contact form's no-JavaScript POST to Web3Forms and its redirect to their success page.
 const securityHeaders = [
+  {
+    key: 'Content-Security-Policy',
+    value: "base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'self' https://api.web3forms.com https://web3forms.com",
+  },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  images: {
+    // AVIF where the browser supports it (smallest), WebP otherwise
+    formats: ['image/avif', 'image/webp'],
+    // The portrait rarely changes: keep optimized copies cached for 31 days
+    minimumCacheTTL: 2678400,
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

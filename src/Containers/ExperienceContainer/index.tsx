@@ -1,94 +1,113 @@
 import React from 'react';
-import { Box, Typography } from '@mui/material';
 import Section from '../../Components/Common/Section';
 import SectionHeading from '../../Components/Common/SectionHeading';
 import Reveal from '../../Components/Common/Reveal';
 import BulletList from '../../Components/Common/BulletList';
-import { experience } from '../../data/profile';
-import { colors } from '../../theme';
+import Icon from '../../Components/Common/Icon';
+import { RESUME_FILENAME, RESUME_URL } from '../../config/site';
+import { education, experience } from '../../data/profile';
+import styles from './Experience.module.css';
 
-const Experience: React.FC = () => {
-  return (
-    <Section id="experience" alt>
-      <SectionHeading
-        eyebrow="Experience"
-        title={
-          <>
-            Intern to SDE-I in <span className="serif">nine months</span>
-          </>
-        }
-        subtitle="Both roles at Codebucket Solutions in Patna, building frontends for enterprise products."
-      />
-
-      <Box component="ol" sx={{ listStyle: 'none' }}>
-        {experience.map((role, i) => {
-          const isCurrent = !role.end;
-          const isLast = i === experience.length - 1;
-          return (
-            <Box
-              component="li"
-              key={role.title}
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: { xs: '16px minmax(0, 1fr)', md: 'minmax(0, 3fr) 16px minmax(0, 8fr)' },
-                columnGap: { xs: 2.5, md: 4 },
-              }}
-            >
-              {/* Dates: own column on desktop, above the title on mobile */}
-              <Box sx={{ display: { xs: 'none', md: 'block' }, pt: 0.5 }}>
-                <DateBlock period={role.period} start={role.start} end={role.end} />
-                <Typography sx={{ color: colors.subtle, fontSize: '0.88rem', mt: 0.75 }}>
-                  {role.type} · {role.location}
-                </Typography>
-              </Box>
-
-              {/* Timeline rail and marker */}
-              <Box aria-hidden sx={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
-                {!isLast && <Box sx={{ position: 'absolute', top: 14, bottom: 0, width: '1px', backgroundColor: colors.borderStrong }} />}
-                <Box
-                  sx={{
-                    position: 'relative',
-                    mt: 0.75,
-                    width: 11,
-                    height: 11,
-                    borderRadius: '50%',
-                    backgroundColor: isCurrent ? colors.accent : colors.bgAlt,
-                    border: `1px solid ${isCurrent ? colors.accent : colors.subtle}`,
-                    boxShadow: `0 0 0 5px ${colors.bgAlt}`,
-                  }}
-                />
-              </Box>
-
-              <Reveal style={{ paddingBottom: isLast ? 0 : 56 }}>
-                <Box sx={{ display: { md: 'none' }, mb: 1 }}>
-                  <DateBlock period={role.period} start={role.start} end={role.end} />
-                </Box>
-                <Typography variant="h3" sx={{ fontSize: { xs: '1.3rem', md: '1.5rem' }, mb: 0.5 }}>
-                  {role.title}
-                </Typography>
-                <Typography sx={{ color: colors.muted, mb: 2.5 }}>
-                  {role.company}
-                  <Box component="span" sx={{ display: { md: 'none' } }}>
-                    {' '}
-                    · {role.type}
-                  </Box>
-                </Typography>
-                <BulletList items={role.points} />
-              </Reveal>
-            </Box>
-          );
-        })}
-      </Box>
-    </Section>
-  );
+type Entry = {
+  title: string;
+  org: string;
+  // ISO "2025-06" (month) or "2021" (year); no end means the role is current
+  start: string;
+  end?: string;
+  kind: 'work' | 'school';
+  points?: string[];
+  text?: string;
 };
 
-const DateBlock: React.FC<{ period: string; start: string; end?: string }> = ({ period, start, end }) => {
-  const [from, to] = period.split(' – ');
+// Roles, newest first, then the degree
+const entries: Entry[] = [
+  ...experience.map<Entry>((role) => ({
+    title: role.title,
+    org: `${role.company} · ${role.type}`,
+    start: role.start,
+    end: role.end,
+    kind: 'work',
+    points: role.points,
+  })),
+  {
+    title: education.degree,
+    org: `${education.school} · ${education.university}`,
+    start: education.start,
+    end: education.end,
+    kind: 'school',
+    text: education.detail,
+  },
+];
+
+const NodeIcon: React.FC<{ kind: Entry['kind'] }> = ({ kind }) => (
+  <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+    {kind === 'work' ? (
+      <>
+        <rect x="3" y="7" width="18" height="13" rx="1.5" />
+        <path d="M9 7V5h6v2M3 12h18" />
+      </>
+    ) : (
+      <>
+        <path d="M2 9l10-5 10 5-10 5-10-5z" />
+        <path d="M6 11v5c2 2 10 2 12 0v-5" />
+      </>
+    )}
+  </svg>
+);
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// "2025-06" → "Jun 2025", "2021" → "2021"
+const formatDate = (iso: string) => {
+  const [year, month] = iso.split('-');
+  return month ? `${MONTHS[Number(month) - 1]} ${year}` : year;
+};
+
+const Dates: React.FC<{ entry: Entry; className: string }> = ({ entry, className }) => (
+  <p className={className}>
+    <time dateTime={entry.start}>{formatDate(entry.start)}</time> –{' '}
+    {entry.end ? <time dateTime={entry.end}>{formatDate(entry.end)}</time> : 'Present'}
+  </p>
+);
+
+// Centre-line timeline: cards alternate sides on desktop, with the dates opposite each card.
+// On phones the line runs down the left and the dates sit inside each card.
+const Experience: React.FC = () => {
   return (
-    <Typography className="mono" sx={{ fontSize: '0.85rem', color: end ? colors.muted : colors.accent }}>
-      <time dateTime={start}>{from}</time> – {end ? <time dateTime={end}>{to}</time> : to}
-    </Typography>
+    <>
+      <Section id="experience" tone="dusk">
+        <SectionHeading
+          align="center"
+          title="Experience"
+          subtitle="From internship to Software Development Engineer I at Codebucket Solutions, building frontends for enterprise products in education, government and marketing."
+        />
+
+        <ol className={styles.timeline}>
+          {entries.map((entry, i) => (
+            <li key={entry.title} className={`${styles.entry} ${i % 2 ? styles.right : styles.left}`}>
+              <Reveal className={styles.card}>
+                <Dates entry={entry} className={styles.cardDate} />
+                <h3 className={styles.title}>{entry.title}</h3>
+                <p className={styles.org}>{entry.org}</p>
+                {entry.points && <BulletList items={entry.points} />}
+                {entry.text && <p className={styles.text}>{entry.text}</p>}
+              </Reveal>
+              <span aria-hidden className={styles.node}>
+                <NodeIcon kind={entry.kind} />
+              </span>
+              <Dates entry={entry} className={styles.date} />
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      {RESUME_URL && (
+        <a href={RESUME_URL} download={RESUME_FILENAME} className="band-link">
+          Download my full résumé
+          <Icon name="download" size={20} />
+        </a>
+      )}
+    </>
   );
 };
 

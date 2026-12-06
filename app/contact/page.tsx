@@ -1,14 +1,22 @@
-import type { Metadata } from 'next';
 import ContactContainer from '../../src/Containers/ContactContainer';
+import JsonLd from '../../src/Components/Common/JsonLd';
+import { pageMetadata } from '../../src/lib/seo';
+import { breadcrumbJsonLd } from '../../src/lib/structuredData';
+import { profile } from '../../src/data/profile';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Contact',
-  description: 'Get in touch with Sunny Kumar for frontend engineering opportunities and collaboration.',
-  alternates: { canonical: '/contact' },
-};
+  description: `Contact Sunny Kumar, frontend developer in ${profile.city}, ${profile.country}, about React and Next.js roles: email, LinkedIn, GitHub or download the résumé.`,
+  path: '/contact',
+});
 
 const ContactPage = () => {
-  return <ContactContainer standalone />;
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd('Contact', '/contact')} />
+      <ContactContainer standalone />
+    </>
+  );
 };
 
 export default ContactPage;

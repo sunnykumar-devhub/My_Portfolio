@@ -1,0 +1,51 @@
+.wrap {
+  max-width: 760px;
+  margin-bottom: 48px;
+}
+
+.center {
+  max-width: 1040px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(2.4rem, 1.9rem + 2.2vw, 3rem);
+  line-height: 1.1;
+}
+
+.lead {
+  max-width: 720px;
+  margin-top: 20px;
+  font-family: var(--font-head);
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.rule {
+  margin-top: 32px;
+}
+
+.center .rule {
+  margin-inline: auto;
+}
+
+.subtitle {
+  margin-top: 36px;
+  font-size: 1.125rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+@media (min-width: 900px) {
+  .wrap {
+    margin-bottom: 64px;
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+  }
+}

@@ -1,14 +1,22 @@
-import type { Metadata } from 'next';
 import SkillsContainer from '../../src/Containers/SkillsContainer';
+import JsonLd from '../../src/Components/Common/JsonLd';
+import { pageMetadata } from '../../src/lib/seo';
+import { breadcrumbJsonLd } from '../../src/lib/structuredData';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: 'Skills',
-  description: 'Technical skills of Sunny Kumar: React, Next.js, TypeScript, state management, UI/styling and tooling.',
-  alternates: { canonical: '/skills' },
-};
+  description:
+    'Sunny Kumar’s frontend stack: React, Next.js, TypeScript, Redux Toolkit and RTK Query, Material UI, Tailwind CSS, SCSS Modules and tooling.',
+  path: '/skills',
+});
 
 const SkillsPage = () => {
-  return <SkillsContainer standalone />;
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd('Skills', '/skills')} />
+      <SkillsContainer standalone />
+    </>
+  );
 };
 
 export default SkillsPage;
