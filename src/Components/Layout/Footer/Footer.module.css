@@ -17,10 +17,6 @@
   font-size: 1rem;
 }
 
-.credit {
-  font-size: 0.85rem;
-}
-
 /* White icons on the gradient */
 .social :global(.icon-btn) {
   width: 48px;
@@ -36,9 +32,4 @@
 .social :global(.icon-btn):hover {
   color: #ffffff;
   background-color: rgba(255, 255, 255, 0.14);
-}
-
-.credit a:hover {
-  color: #ffffff;
-  text-decoration-thickness: 2px;
 }
