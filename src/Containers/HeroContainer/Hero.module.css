@@ -1,10 +1,24 @@
 .hero {
+  /* Pointer position, -0.5 to 0.5 on each axis, written by HeroScene. Every layer below reads these
+     and moves by its own amount, so the scene reads as depth rather than one sliding picture. */
+  --scene-x: 0;
+  --scene-y: 0;
   display: grid;
   place-items: center;
   min-height: 100svh;
   overflow: hidden;
+  perspective: 1100px;
   color: #ffffff;
   text-align: center;
+  background: radial-gradient(ellipse at 72% 24%, #304763 0%, transparent 40%),
+    radial-gradient(ellipse at 30% 75%, #286075 0%, transparent 55%),
+    linear-gradient(180deg, #080f23 0%, #162a48 48%, #497b8d 100%);
+}
+
+/* Stars (.sky::before) are the furthest layer, so they barely shift */
+.hero::before {
+  translate: calc(var(--scene-x) * -5px) calc(var(--scene-y) * -3px);
+  transition: translate 1.4s ease-out;
 }
 
 /* A soft bloom of light behind the name, rising with the line */
@@ -22,7 +36,10 @@
   /* Name size, and the gap from the name's box to the line (clears descenders like the y) */
   --name-size: clamp(3rem, 1.6rem + 6vw, 4.75rem);
   --line-gap: calc(var(--name-size) * 0.16);
-  padding-block: 120px 160px;
+  position: relative;
+  z-index: 2;
+  padding-block: 120px 210px;
+  text-shadow: 0 3px 30px #071323;
 }
 
 /* ---------- Opening sequence ---------- */
@@ -152,18 +169,24 @@
   }
 }
 
-/* Mountains settle up into place, the far ridge a beat after the near one */
+/* Mountains settle up into place, the far ridge a beat after the near one.
+   Parallax rides on `translate` so it stacks with the entrance animation's `transform`. */
 .ridgeBack,
 .ridgeFront {
   animation: hero-ridge 1.6s var(--ease-out) both;
+  transition: translate 1s ease-out;
 }
 
 .ridgeFront {
   animation-delay: 0.15s;
+  /* Nearest ridge: the most travel, and the quickest to catch up */
+  translate: calc(var(--scene-x) * -28px) calc(var(--scene-y) * -6px);
+  transition-duration: 0.7s;
 }
 
 .ridgeBack {
   animation-delay: 0.35s;
+  translate: calc(var(--scene-x) * -10px) calc(var(--scene-y) * -2px);
 }
 
 @keyframes hero-ridge {
@@ -215,12 +238,19 @@
   }
 }
 
+/* The whole landscape tilts towards the pointer. Overscanned sideways and pinned at the bottom edge,
+   so the rotation never pulls the horizon or the outer edges inside the viewport. */
 .ridge {
   position: absolute;
   inset: auto 0 0;
-  width: 100%;
-  height: 160px;
+  left: -6%;
+  width: 112%;
+  height: clamp(290px, 48vh, 540px);
   pointer-events: none;
+  transform-origin: 50% 100%;
+  transform: translate3d(calc(var(--scene-x) * -20px), calc(var(--scene-y) * -8px), 0)
+    rotateX(calc(var(--scene-y) * 2.5deg)) rotateY(calc(var(--scene-x) * 2deg));
+  transition: transform 0.8s ease-out;
 }
 
 .cue {
@@ -286,10 +316,177 @@
 
 @media (min-width: 900px) {
   .ridge {
-    height: 220px;
+    height: clamp(350px, 52vh, 580px);
   }
 
   .cue {
     bottom: 56px;
   }
+}
+
+/* Atmospheric layers give the landscape depth without a WebGL payload. */
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.aurora {
+  position: absolute;
+  inset: -25% -20% 20%;
+  background: conic-gradient(from 185deg at 55% 65%, transparent 0deg, #65e0c51c 30deg, #7b8fd42e 65deg, transparent 100deg);
+  filter: blur(45px);
+  transform: rotate(-15deg);
+  animation: aurora-drift 18s ease-in-out infinite alternate;
+  translate: calc(var(--scene-x) * -8px) calc(var(--scene-y) * -5px);
+  transition: translate 1.2s ease-out;
+}
+
+.moon {
+  position: absolute;
+  top: 18%;
+  right: 20%;
+  width: clamp(34px, 4vw, 58px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f5f3df, #c4d6dc 55%, #7895ac);
+  box-shadow: 0 0 35px #d5ebed36, 0 0 110px 35px #c4e5f014;
+  opacity: .85;
+  /* Far off, so it drifts with the pointer rather than against it */
+  transform: translate(calc(var(--scene-x) * 12px), calc(var(--scene-y) * 8px));
+  transition: transform 1s ease-out;
+}
+
+.horizon {
+  position: absolute;
+  inset: 60% -10% 4%;
+  background: radial-gradient(ellipse at 50% 70%, #c7d7ce44, transparent 65%);
+  filter: blur(25px);
+}
+
+.mist {
+  position: absolute;
+  bottom: 9%;
+  left: -20%;
+  width: 140%;
+  height: 15%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #a3d1dc26, transparent 65%);
+  filter: blur(18px);
+  animation: mist-drift 22s ease-in-out infinite alternate;
+  /* Nearest layer of all: the largest travel in the scene */
+  translate: calc(var(--scene-x) * -40px) calc(var(--scene-y) * -10px);
+  transition: translate 0.6s ease-out;
+}
+
+@keyframes aurora-drift {
+  to { transform: rotate(-6deg) translateX(3%); opacity: .6; }
+}
+
+@keyframes mist-drift {
+  to { transform: translateX(5%); opacity: .5; }
+}
+
+@media (max-width: 600px) {
+  .content { padding-block: 120px 200px; }
+  .moon { top: 15%; right: 14%; }
+  .role { max-width: 28ch; margin-inline: auto; line-height: 1.6; }
+  .intro { max-width: 32ch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero *, .hero::after { animation: none !important; }
+}
+
+/* Real CSS 3D geometry, with separate camera depths for the scenery. */
+.geometry {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--scene-y) * -7deg)) rotateY(calc(var(--scene-x) * 10deg));
+  transition: transform .65s cubic-bezier(.2,.7,.2,1);
+}
+
+.crystalPosition {
+  position: absolute;
+  left: 12%;
+  top: 37%;
+  transform: translateZ(90px);
+}
+
+.crystal {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  transform-style: preserve-3d;
+  animation: crystal-turn 28s linear infinite;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #b2f4ed80;
+  background: linear-gradient(135deg, #adfff53d, #2c677e14 55%, #8ab6f247);
+  box-shadow: inset 0 0 24px #adebe51a;
+  backface-visibility: visible;
+}
+
+.front { transform: translateZ(45px); }
+.back { transform: rotateY(180deg) translateZ(45px); }
+.left { transform: rotateY(-90deg) translateZ(45px); }
+.right { transform: rotateY(90deg) translateZ(45px); }
+.top { transform: rotateX(90deg) translateZ(45px); }
+.bottom { transform: rotateX(-90deg) translateZ(45px); }
+
+.orbit {
+  position: absolute;
+  right: 8%;
+  top: 35%;
+  width: clamp(160px, 19vw, 290px);
+  aspect-ratio: 1;
+  border: 2px solid #c6dfeb7a;
+  border-radius: 50%;
+  transform: translateZ(55px) rotateX(62deg) rotateY(-28deg);
+  box-shadow: 0 0 22px #9dd8f31c, inset 0 0 18px #9dd8f31c;
+}
+
+.orbit::after {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  border: 1px solid #b2eee93d;
+  border-radius: inherit;
+}
+
+.satellite {
+  position: absolute;
+  right: 17%;
+  top: 48%;
+  width: 48px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 28% 23%, #d8f7f5, #6495ad 30%, #163651 65%, #080f23);
+  box-shadow: 14px 20px 28px #040c1d66, inset -5px -5px 10px #020917;
+  transform: translateZ(110px);
+}
+
+@keyframes crystal-turn {
+  from { transform: rotateX(-20deg) rotateY(0deg) rotateZ(22deg); }
+  to { transform: rotateX(-20deg) rotateY(360deg) rotateZ(22deg); }
+}
+
+@media (max-width: 900px) {
+  .crystalPosition { left: 7%; top: 24%; scale: .55; opacity: .65; }
+  .orbit { right: -6%; top: 57%; opacity: .5; }
+  .satellite { right: 8%; top: 64%; width: 28px; }
+}
+
+/* No pointer parallax at all when motion is reduced; HeroScene also stops writing the variables. */
+@media (prefers-reduced-motion: reduce) {
+  .geometry, .moon { transform: none; }
+  .ridge { transform: translateZ(0); }
+  .hero::before, .ridgeBack, .ridgeFront, .aurora, .mist { translate: none; }
+  .hero::before, .geometry, .ridge, .moon, .ridgeBack, .ridgeFront, .aurora, .mist { transition: none; }
+  .crystal { transform: rotateX(-20deg) rotateY(35deg) rotateZ(22deg); }
 }

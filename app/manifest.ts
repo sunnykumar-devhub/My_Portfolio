@@ -5,9 +5,9 @@ import { colors } from '../src/theme';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Sunny Kumar | Frontend Developer',
+    name: 'Sunny Kumar | Front End Software Engineer',
     short_name: 'Sunny Kumar',
-    description: 'Portfolio of Sunny Kumar, frontend developer building React, Next.js and TypeScript web apps.',
+    description: 'Portfolio of Sunny Kumar, front end software engineer building React, Next.js and TypeScript web apps.',
     lang: 'en',
     start_url: '/',
     display: 'standalone',

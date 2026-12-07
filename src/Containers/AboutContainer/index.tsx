@@ -29,7 +29,7 @@ const About: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => {
           <SectionHeading
             as={standalone ? 'h1' : 'h2'}
             title="Hey, I’m Sunny."
-            lead="I’m a frontend developer who starts from the workflow, not the screen: who uses the product, and what they need to get done."
+            lead="I’m a front end software engineer who starts from the workflow, not the screen: who uses the product, and what they need to get done."
           />
 
           <Reveal>

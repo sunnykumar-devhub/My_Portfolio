@@ -37,8 +37,9 @@ export default async function Image() {
       >
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', paddingRight: 56 }}>
           <div style={{ display: 'flex', fontFamily: 'DM Serif Display', fontSize: 100, lineHeight: 1.05, whiteSpace: 'nowrap' }}>{profile.name}</div>
-          <div style={{ display: 'flex', marginTop: 24, fontSize: 23, fontWeight: 600, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
-            FRONTEND DEVELOPER · {profile.company.toUpperCase()}
+          <div style={{ display: 'flex', marginTop: 24, fontSize: 23, fontWeight: 600, letterSpacing: '0.06em', flexDirection: 'column', gap: 8 }}>
+            <span>Front End Software Engineer</span>
+            <span style={{ fontSize: 18, opacity: 0.85 }}>{profile.company}</span>
           </div>
           <div style={{ display: 'flex', width: 100, height: 3, marginTop: 32, backgroundColor: colors.accent }} />
           <div style={{ display: 'flex', marginTop: 32, fontSize: 30, lineHeight: 1.45 }}>{profile.intro}</div>
