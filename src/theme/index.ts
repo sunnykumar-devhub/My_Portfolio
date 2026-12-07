@@ -2,9 +2,9 @@
 // The site itself styles with the CSS variables in app/globals.css; these JS values are for places
 // CSS can't reach: the generated Open Graph image, the web manifest and the viewport theme color.
 export const colors = {
-  bg: '#0f1624',
-  accent: '#00b7c7',
-  skyStart: '#0e7d86',
-  skyMid: '#2546a8',
-  skyEnd: '#3a22b8',
+  bg: '#172b22',
+  accent: '#c7df97',
+  skyStart: '#284e39',
+  skyMid: '#233c2d',
+  skyEnd: '#17291f',
 };

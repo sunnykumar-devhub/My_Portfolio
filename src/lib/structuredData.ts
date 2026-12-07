@@ -24,7 +24,7 @@ export const siteJsonLd = {
       jobTitle: profile.role,
       description: profile.intro,
       worksFor: { '@type': 'Organization', name: `${experience[0].company} Private Limited` },
-      address: { '@type': 'PostalAddress', addressLocality: profile.city, addressRegion: profile.region, addressCountry: 'IN' },
+      address: { '@type': 'PostalAddress', addressRegion: profile.region, addressCountry: 'IN' },
       alumniOf: { '@type': 'CollegeOrUniversity', name: education.school },
       knowsAbout: topics,
       sameAs: socialLinks.filter((link) => link.href.startsWith('http')).map((link) => link.href),

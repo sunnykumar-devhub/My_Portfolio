@@ -36,7 +36,7 @@
   padding: 24px 22px 28px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background-color: rgba(23, 33, 51, 0.96);
+  background-color: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -46,7 +46,7 @@
   position: absolute;
   top: 26px;
   left: -10px;
-  border-right: 10px solid rgba(23, 33, 51, 0.96);
+  border-right: 10px solid var(--surface);
   border-block: 10px solid transparent;
 }
 
@@ -59,8 +59,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid #75dbe65c;
-  background-color: #13263a;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
   color: var(--accent-hover);
 }
 
@@ -174,7 +174,7 @@
     left: auto;
     right: -10px;
     border-right: none;
-    border-left: 10px solid rgba(23, 33, 51, 0.96);
+    border-left: 10px solid var(--surface);
   }
 
   .right .card::before {

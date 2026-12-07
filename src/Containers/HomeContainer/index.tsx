@@ -10,8 +10,8 @@ const HomeContainer: React.FC = () => {
   return (
     <>
       <Hero />
-      <About />
       <Projects />
+      <About />
       <Experience />
       <Services />
       <Skills />

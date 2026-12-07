@@ -1,5 +1,5 @@
 .about {
-  background-image: radial-gradient(ellipse at 80% 22%, rgba(37, 70, 168, 0.28), transparent 64%);
+  background-image: radial-gradient(ellipse at 80% 22%, rgba(114, 140, 95, 0.13), transparent 64%);
 }
 
 .grid {
@@ -74,5 +74,15 @@
   .photo {
     width: 100%;
     aspect-ratio: 4 / 5;
+  }
+}
+
+@media (min-width: 900px) {
+  .summary .facts {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+    border-block: 0;
+    border-left: 1px solid var(--border-strong);
+    padding: 8px 0 8px 32px;
   }
 }

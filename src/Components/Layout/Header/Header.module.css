@@ -1,158 +1,60 @@
-/* Name link on pages other than home: sits at the top of the page and scrolls away with it */
 .bar {
-  position: absolute;
-  inset: 0 0 auto;
+  position: sticky;
+  top: 0;
   z-index: 1000;
+  border-bottom: 1px solid #ced3c5;
+  background: #f4f2e8;
 }
-
 .inner {
   display: flex;
   align-items: center;
-  height: 88px;
+  justify-content: space-between;
+  min-height: 72px;
 }
-
-/* ---------- Menu button (fixed, top right) ---------- */
-
 .toggle {
   position: fixed;
-  top: 18px;
-  right: 16px;
+  top: 14px;
+  right: 18px;
   z-index: 1100;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  color: #ffffff;
-  transition: background-color 0.3s;
-  /* Own view-transition layer, so page content animating between routes passes under it */
-  view-transition-name: menu-toggle;
+  background: #213e30;
+  color: white;
 }
-
-/* Once the page scrolls, a dark disc keeps the lines readable over any section */
-.toggleScrolled {
-  background-color: rgba(11, 17, 28, 0.78);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.toggle:hover {
-  background-color: rgba(11, 17, 28, 0.92);
-}
-
-/* Three lines drawn from one element and its shadows */
 .lines {
-  width: 26px;
+  width: 18px;
   height: 2px;
-  background-color: currentColor;
-  box-shadow:
-    0 -8px 0 currentColor,
-    0 8px 0 currentColor;
-  transition: box-shadow 0.2s;
+  background: currentColor;
+  box-shadow: 0 -6px currentColor, 0 6px currentColor;
 }
-
-.toggle:hover .lines {
-  box-shadow:
-    0 -9px 0 currentColor,
-    0 9px 0 currentColor;
-}
-
-.desktopNav {
-  display: none;
-}
-
-@media (min-width: 1000px) {
-  .toggle {
-    display: none;
-  }
-
-  .desktopNav {
-    position: fixed;
-    top: 22px;
-    right: clamp(24px, 4vw, 64px);
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    padding: 5px;
-    border: 1px solid #b8d6ff38;
-    border-radius: 999px;
-    background:
-      linear-gradient(120deg, #6aa9ff15, #b5a1ef15),
-      #0d153dd9;
-    box-shadow: 0 8px 28px #090e3029, inset 0 1px #d6e8ff14;
-    backdrop-filter: blur(12px);
-  }
-
-  .desktopScrolled {
-    border-color: #b8d6ff26;
-    background: #10172af5;
-    box-shadow: 0 8px 24px #080d2040;
-  }
-
+.desktopNav { display: none; }
+@media (min-width: 1000px), (scripting: none) {
+  .toggle { display: none; }
+  .desktopNav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .desktopLink {
-    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 8px;
     min-height: 44px;
-    padding: 0 14px;
+    padding-inline: 14px;
     border-radius: 999px;
-    color: #eef3ff;
-    font-size: 0.925rem;
+    color: #263d31;
     font-weight: 600;
-    transition: background-color 0.2s, color 0.2s;
   }
-
-  .desktopLink:hover {
-    background-color: #d2e3ff15;
-    color: #ffffff;
-  }
-
-  .desktopLink[aria-current] {
-    color: #bbf2ff;
-  }
-
-  .desktopLink[aria-current]::after {
-    content: '';
-    position: absolute;
-    inset: auto 42% 6px;
-    height: 2px;
-    border-radius: 2px;
-    background-color: currentColor;
-  }
-
-  .resume {
-    margin-inline-start: 4px;
-    background-color: #b9e2ff21;
-    color: #d8f6ff;
-    box-shadow: inset 0 0 0 1px #b9e2ff29;
-  }
-
-  .resume:hover {
-    background-color: #b9e2ff38;
-  }
+  .desktopLink:focus-visible { outline-color: #325c43; }
+  .desktopLink:hover, .desktopLink[aria-current] { background: #e0e5d5; }
+  .resume { border: 1px solid #a4af9c; }
 }
-
-@media (scripting: none) and (max-width: 999px) {
-  .toggle {
-    display: none;
-  }
-
-  .desktopNav {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    padding: 8px 12px;
-  }
-
-  .desktopLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 44px;
-    padding-inline: 9px;
-  }
+@media (scripting: none) and (max-width: 699px) {
+  .inner { flex-wrap: wrap; padding-block: 10px; }
+}
+@media (max-height: 480px) and (max-width: 999px) and (orientation: landscape) {
+  .inner { min-height: 52px; }
+  .toggle { top: 4px; }
 }
 
 /* ---------- Dot nav (home page, when the outer gutter has room) ---------- */

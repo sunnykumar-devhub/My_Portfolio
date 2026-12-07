@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Section from '../../Components/Common/Section';
 import SectionHeading from '../../Components/Common/SectionHeading';
-import Reveal from '../../Components/Common/Reveal';
 import ProjectIllustration from '../../Components/Common/ProjectIllustration';
 import Icon from '../../Components/Common/Icon';
 import { caseStudies, moreWork, type CaseStudy, type SmallProject } from '../../data/profile';
@@ -99,15 +98,14 @@ const Projects: React.FC<{ standalone?: boolean }> = ({ standalone = false }) =>
       <SectionHeading
         as={standalone ? 'h1' : 'h2'}
         title={standalone ? 'Projects' : 'Selected work'}
-        align="center"
         subtitle="Four production apps I helped ship at Codebucket Solutions."
       />
 
       <div className={styles.list}>
         {caseStudies.map((study) => (
-          <Reveal key={study.slug}>
+          <div key={study.slug}>
             <CaseStudyArticle study={study} level={level} />
-          </Reveal>
+          </div>
         ))}
       </div>
 
@@ -116,9 +114,9 @@ const Projects: React.FC<{ standalone?: boolean }> = ({ standalone = false }) =>
           <SectionHeading id="more-projects" title="More projects" />
           <div className={`${styles.list} ${styles.moreList}`}>
             {moreWork.map((project) => (
-              <Reveal key={project.title} className={project.screenshot ? styles.wide : undefined}>
+              <div key={project.title} className={project.screenshot ? styles.wide : undefined}>
                 <SmallProjectArticle project={project} level="h3" />
-              </Reveal>
+              </div>
             ))}
           </div>
         </section>

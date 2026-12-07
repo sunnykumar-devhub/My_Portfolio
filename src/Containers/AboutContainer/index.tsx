@@ -2,7 +2,6 @@ import React from 'react';
 import Image from 'next/image';
 import Section from '../../Components/Common/Section';
 import SectionHeading from '../../Components/Common/SectionHeading';
-import Reveal from '../../Components/Common/Reveal';
 import { certifications, education, profile } from '../../data/profile';
 import portrait from '../../../public/sunny.jpg';
 import styles from './About.module.css';
@@ -24,7 +23,7 @@ const About: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => {
   const SubHeading = standalone ? 'h2' : 'h3';
   return (
     <Section id="about" first={standalone} className={styles.about}>
-      <div className={styles.grid}>
+      <div className={standalone ? styles.grid : `${styles.grid} ${styles.summary}`}>
         <div>
           <SectionHeading
             as={standalone ? 'h1' : 'h2'}
@@ -32,14 +31,14 @@ const About: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => {
             lead="I’m a front end software engineer who starts from the workflow, not the screen: who uses the product, and what they need to get done."
           />
 
-          <Reveal>
+          <div>
             {profile.about.map((paragraph, i) => (
               <LeadIn key={paragraph} text={paragraph} bold={i === 0} />
             ))}
-          </Reveal>
+          </div>
         </div>
 
-        <Reveal delay={0.1}>
+        {standalone && <div>
           <div className={styles.photo}>
             {/* Static import: Next knows the size, adds a blur placeholder and serves AVIF/WebP at the width needed */}
             <Image
@@ -51,8 +50,8 @@ const About: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => {
               style={{ objectFit: 'cover', objectPosition: '50% 25%' }}
             />
           </div>
-        </Reveal>
-        <Reveal className={styles.facts}>
+        </div>}
+        <div className={styles.facts}>
           <div>
             <SubHeading className="label">Education</SubHeading>
             <p className={styles.strong}>{education.degree}</p>
@@ -76,7 +75,7 @@ const About: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => {
               ))}
             </ul>
           </div>
-        </Reveal>
+        </div>
       </div>
     </Section>
   );

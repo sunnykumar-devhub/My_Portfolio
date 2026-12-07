@@ -1,7 +1,6 @@
 import React from 'react';
 import Section from '../../Components/Common/Section';
 import SectionHeading from '../../Components/Common/SectionHeading';
-import Reveal from '../../Components/Common/Reveal';
 import LocalTime from '../../Components/Common/LocalTime';
 import SocialIcon from '../../Components/Common/SocialIcon';
 import CopyEmailButton from './CopyEmailButton';
@@ -26,7 +25,7 @@ const Contact: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => 
         subtitle={
           <>
             Hiring for a frontend role, or have a project in mind? Email is the quickest way to reach me. I&apos;m in{' '}
-            {profile.city}, {profile.country}, where it&apos;s{' '}
+            {profile.country}, where it&apos;s{' '}
             <span className={styles.time}>
               <LocalTime />
             </span>{' '}
@@ -35,7 +34,7 @@ const Contact: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => 
         }
       />
 
-      <Reveal>
+      <div>
         <div className={styles.email}>
           <a href={email.href} className={styles.emailLink}>
             {/* On narrow phones the address wraps after the @, not in the middle of the domain */}
@@ -58,7 +57,7 @@ const Contact: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => 
         </ul>
 
         {hasForm && <ContactForm level={standalone ? 'h2' : 'h3'} />}
-      </Reveal>
+      </div>
     </Section>
   );
 };

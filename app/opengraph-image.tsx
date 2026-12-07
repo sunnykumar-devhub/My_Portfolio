@@ -43,7 +43,7 @@ export default async function Image() {
           </div>
           <div style={{ display: 'flex', width: 100, height: 3, marginTop: 32, backgroundColor: colors.accent }} />
           <div style={{ display: 'flex', marginTop: 32, fontSize: 30, lineHeight: 1.45 }}>{profile.intro}</div>
-          <div style={{ display: 'flex', marginTop: 32, fontSize: 24, opacity: 0.9 }}>{`${new URL(SITE_URL).host} · ${profile.city}, ${profile.country}`}</div>
+          <div style={{ display: 'flex', marginTop: 32, fontSize: 24, opacity: 0.9 }}>{`${new URL(SITE_URL).host} · ${profile.country}`}</div>
         </div>
         <img
           src={`data:image/jpeg;base64,${photo}`}

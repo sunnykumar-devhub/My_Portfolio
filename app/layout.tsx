@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import React, { ViewTransition } from 'react';
-import { display, heading, sans } from '../src/lib/fonts';
+import { display, sans } from '../src/lib/fonts';
 import { SITE_URL } from '../src/config/site';
 import { SITE_NAME, TWITTER_HANDLE } from '../src/lib/seo';
 import { siteJsonLd } from '../src/lib/structuredData';
@@ -9,13 +9,12 @@ import { profile } from '../src/data/profile';
 import Header from '../src/Components/Layout/Header';
 import Footer from '../src/Components/Layout/Footer';
 import BackToTop from '../src/Components/Layout/BackToTop';
-import RevealObserver from '../src/Components/Layout/RevealObserver';
 import JsonLd from '../src/Components/Common/JsonLd';
 import './globals.css';
 
 const SITE_TITLE = 'Sunny Kumar | Front End Software Engineer (React, Next.js, TypeScript)';
 const SITE_DESCRIPTION =
-  `Sunny Kumar is a front end software engineer in ${profile.city}, ${profile.country}, building React and Next.js apps for student registration, campaign management, and online learning.`;
+  `Sunny Kumar is a front end software engineer in ${profile.country}, building React and Next.js apps for student registration, campaign management, and online learning.`;
 const SHARE_TITLE = 'Sunny Kumar | Front End Software Engineer';
 
 // Defaults for every page (the home page uses them as-is). Other routes override title, description, canonical,
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   category: 'technology',
-  keywords: ['Sunny Kumar', 'Front End Software Engineer', 'React Developer', 'Next.js Developer', 'TypeScript', 'Redux Toolkit', profile.city, profile.country],
+  keywords: ['Sunny Kumar', 'Front End Software Engineer', 'React Developer', 'Next.js Developer', 'TypeScript', 'Redux Toolkit', profile.country],
   alternates: { canonical: '/' },
   robots: {
     index: true,
@@ -70,7 +69,7 @@ export const viewport: Viewport = {
 
 const RootLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${heading.variable} ${display.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${display.variable}`}>
       <body>
         <JsonLd data={siteJsonLd} />
         <a href="#main-content" className="skip-link">
@@ -85,7 +84,6 @@ const RootLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           <Footer />
         </div>
         <BackToTop />
-        <RevealObserver />
       </body>
     </html>
   );

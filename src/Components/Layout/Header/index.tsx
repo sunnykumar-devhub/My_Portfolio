@@ -21,16 +21,9 @@ const subscribeNoop = () => () => {};
 const isApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
 const useIsApple = () => useSyncExternalStore(subscribeNoop, isApplePlatform, () => true);
 
-// True once the page has scrolled past a few pixels (the menu button gets its backing)
-const subscribeScroll = (onChange: () => void) => {
-  window.addEventListener('scroll', onChange, { passive: true });
-  return () => window.removeEventListener('scroll', onChange);
-};
-const useScrolled = () => useSyncExternalStore(subscribeScroll, () => window.scrollY > 8, () => false);
-
 const menuItems = [{ label: 'Home', id: 'hero', href: '/' }, ...navItems, contactNav];
 const dotItems = [introNav, ...navItems, contactNav];
-const desktopItems = [...navItems.filter(({ id }) => id === 'work' || id === 'experience'), contactNav];
+const desktopItems = [...navItems.filter(({ id }) => id === 'work' || id === 'about' || id === 'experience'), contactNav];
 
 // Direct links on wide screens and a menu on smaller screens. The home page also has section dots.
 const Header: React.FC = () => {
@@ -39,7 +32,6 @@ const Header: React.FC = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>('hero');
-  const scrolled = useScrolled();
   const pathname = usePathname();
   const isApple = useIsApple();
   const isHome = pathname === '/';
@@ -115,31 +107,29 @@ const Header: React.FC = () => {
   return (
     <>
       <header className={styles.bar}>
-        {!isHome && (
-          <div className={`container ${styles.inner}`}>
-            <Logo />
-          </div>
-        )}
-        <nav aria-label="Primary" className={`${styles.desktopNav} ${scrolled ? styles.desktopScrolled : ''}`}>
-          {desktopItems.map(({ id, label, href }) => (
-            <Link
-              key={id}
-              prefetch={false}
-              href={isHome ? `#${id}` : href}
-              onClick={jumpTo(id)}
-              aria-current={isHome && current === id ? 'location' : undefined}
-              className={styles.desktopLink}
-            >
-              {label}
-            </Link>
-          ))}
-          {RESUME_URL && (
-            <a href={RESUME_URL} download={RESUME_FILENAME} className={`${styles.desktopLink} ${styles.resume}`}>
-              <Icon name="download" size={16} />
-              Résumé
-            </a>
-          )}
-        </nav>
+        <div className={`container ${styles.inner}`}>
+          <Logo />
+          <nav aria-label="Primary" className={styles.desktopNav}>
+            {desktopItems.map(({ id, label, href }) => (
+              <Link
+                key={id}
+                prefetch={false}
+                href={isHome ? `#${id}` : href}
+                onClick={jumpTo(id)}
+                aria-current={isHome && current === id ? 'location' : undefined}
+                className={styles.desktopLink}
+              >
+                {label}
+              </Link>
+            ))}
+            {RESUME_URL && (
+              <a href={RESUME_URL} download={RESUME_FILENAME} className={`${styles.desktopLink} ${styles.resume}`}>
+                <Icon name="download" size={16} />
+                Résumé
+              </a>
+            )}
+          </nav>
+        </div>
       </header>
 
       <button
@@ -148,7 +138,7 @@ const Header: React.FC = () => {
         aria-expanded={menuOpen}
         aria-controls="site-menu"
         onClick={openMenu}
-        className={`${styles.toggle} ${scrolled ? styles.toggleScrolled : ''}`}
+        className={styles.toggle}
       >
         <span aria-hidden className={styles.lines} />
       </button>
@@ -158,7 +148,12 @@ const Header: React.FC = () => {
           <ul>
             {dotItems.map((item) => (
               <li key={item.id}>
-                <a href={`#${item.id}`} aria-current={current === item.id ? 'location' : undefined} className={styles.dot}>
+                <a
+                  href={`#${item.id}`}
+                  onClick={jumpTo(item.id)}
+                  aria-current={current === item.id ? 'location' : undefined}
+                  className={styles.dot}
+                >
                   <span className={styles.dotLabel}>{item.label}</span>
                 </a>
               </li>

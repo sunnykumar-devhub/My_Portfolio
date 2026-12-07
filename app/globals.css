@@ -1,32 +1,29 @@
-/* Design tokens. Breakpoints used in the CSS modules: 600px (sm) and 900px (md).
-   Midnight theme: deep navy sections, a night-sky gradient (teal to indigo) for the hero and menu, one teal accent.
-   Text contrast on --bg: --text 16.1:1, --muted 10:1, --subtle 6.9:1, --accent 7.4:1 (all WCAG AA or better;
-   --subtle and --accent stay above 5.5:1 on --surface and --surface-hover too). White on --accent-strong is 5.1:1. */
+/* Shared palette, typography and spacing for the portfolio. */
 :root {
   color-scheme: dark;
-  --bg: #0f1624;
-  --bg-deep: #0b111c;
-  --surface: #172133;
-  --surface-hover: #1d2940;
-  --border: #24324a;
-  --border-strong: #34465f;
+  --bg: #172b22;
+  --bg-deep: #12251d;
+  --surface: #20372b;
+  --surface-hover: #2b4336;
+  --border: #385043;
+  --border-strong: #476151;
   /* Form field underlines need 3:1 against the background (WCAG 1.4.11) */
-  --input-border: #7f8ea6;
-  --text: #eef2f8;
-  --muted: #b6c1d3;
-  --subtle: #93a1b8;
-  --accent: #00b7c7;
-  --accent-hover: #4fd3de;
+  --input-border: #98aa9a;
+  --text: #f6f3e8;
+  --muted: #c4cfc2;
+  --subtle: #acbeae;
+  --accent: #c7df97;
+  --accent-hover: #d8e9af;
   /* Filled teal bands with white text ("View my full résumé") */
-  --accent-strong: #007a85;
-  --accent-strong-hover: #006670;
-  --on-accent: #0b111c;
+  --accent-strong: #48633a;
+  --accent-strong-hover: #354d2d;
+  --on-accent: #12251d;
   --danger: #ff8a80;
   --danger-bg: #3a1f26;
-  --sky: linear-gradient(to top right, #0e7d86 0%, #2546a8 55%, #3a22b8 100%);
+  --sky: linear-gradient(to top right, #284e39 0%, #233c2d 55%, #17291f 100%);
   --shadow-card: 0 18px 40px -18px rgba(3, 8, 18, 0.75);
   --font-body: var(--font-sans), system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-  --font-head: var(--font-heading), 'Helvetica Neue', Arial, sans-serif;
+  --font-head: var(--font-body);
   --font-serif: var(--font-display), Georgia, 'Times New Roman', serif;
   /* The visitor's own monospace font: no download for the small labels that use it */
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
@@ -43,8 +40,8 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 24px;
-  scrollbar-color: #34465f var(--bg-deep);
+  scroll-padding-top: 80px;
+  scrollbar-color: #476151 var(--bg-deep);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -143,7 +140,7 @@ button {
 
 .container {
   width: 100%;
-  max-width: 1288px;
+  max-width: 1192px;
   margin-inline: auto;
   padding-inline: 20px;
 }
@@ -199,7 +196,7 @@ button {
 /* Short teal rule under a section title */
 .rule {
   display: block;
-  width: 100px;
+  width: 40px;
   height: 2px;
   background-color: var(--accent);
 }
@@ -255,8 +252,8 @@ button {
   justify-content: center;
   gap: 8px;
   padding: 9px 20px;
-  border: 2px solid transparent;
-  border-radius: 2px;
+  border: 1px solid transparent;
+  border-radius: 999px;
   font-family: var(--font-head);
   font-size: 0.85rem;
   font-weight: 600;
@@ -295,7 +292,7 @@ button {
 }
 
 /* White outline, for use on the sky gradient */
-.btn-light {
+ .btn-light {
   border-color: rgba(255, 255, 255, 0.85);
   color: #ffffff;
 }
@@ -353,8 +350,8 @@ button {
   display: inline-block;
   padding: 3px 8px;
   border-radius: 2px;
-  background-color: #22314a;
-  color: #bcc8db;
+  background-color: #304739;
+  color: #e0e9d8;
   font-family: var(--font-head);
   font-size: 0.7rem;
   font-weight: 500;
@@ -394,41 +391,6 @@ button {
 }
 
 /* ---------- Motion ---------- */
-
-/* Scroll reveal: RevealObserver sets data-revealed when the element scrolls into view.
-   Only hidden when scripting is on, so the content is always readable without JavaScript. */
-@media (scripting: enabled) {
-  [data-reveal]:not([data-revealed]):where(:not(:focus-within)) {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-
-[data-reveal]:focus-within {
-  transition: none;
-}
-
-[data-reveal] {
-  transition:
-    opacity 0.6s var(--ease-out),
-    transform 0.6s var(--ease-out);
-  transition-delay: var(--reveal-delay, 0s);
-}
-
-/* The first section of a page is on screen at load: animate it in with CSS instead of waiting for the observer.
-   Same specificity as the hiding rule above and declared after it, so it wins; no !important, which would
-   also override the animation. */
-[data-first] [data-reveal] {
-  opacity: 1;
-  transform: none;
-  animation: rise-in 0.6s var(--ease-out) var(--reveal-delay, 0s) both;
-}
-
-@keyframes rise-in {
-  from {
-    transform: translateY(16px);
-  }
-}
 
 /* Page transitions (the <ViewTransition default="page"> in app/layout.tsx): the old page fades out fast,
    the new one rises in. The group itself doesn't morph, since pages differ in height and scroll position. */
@@ -471,22 +433,9 @@ button {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
   }
-  [data-reveal]:not([data-revealed]) {
-    opacity: 1;
-    transform: none;
-  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
-  }
-}
-
-/* Printing: show every section, including ones that never scrolled into view */
-@media print {
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
   }
 }

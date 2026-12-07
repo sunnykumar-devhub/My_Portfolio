@@ -10,7 +10,7 @@ const Footer = () => {
           <SocialLinks ids={['email', 'x', 'github', 'linkedin']} />
         </div>
         <p className={styles.copy}>
-          © {new Date().getFullYear()} {profile.name} · {profile.city}, {profile.country}
+          © {new Date().getFullYear()} {profile.name} · {profile.country}
         </p>
       </div>
     </footer>

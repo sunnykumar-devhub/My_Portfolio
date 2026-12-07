@@ -2,10 +2,12 @@
   display: inline-block;
   font-size: 1.6rem;
   line-height: 1.2;
-  color: var(--text);
+  color: #213e30;
   transition: color 0.2s;
 }
 
 .logo:hover {
-  color: var(--accent);
+  color: #506b41;
 }
+
+.logo:focus-visible { outline-color: #325c43; }
