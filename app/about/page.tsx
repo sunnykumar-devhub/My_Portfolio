@@ -7,7 +7,7 @@ import { profile } from '../../src/data/profile';
 export const metadata = pageMetadata({
   title: 'About',
   description:
-    `About Sunny Kumar, a frontend developer in ${profile.city}, ${profile.country}: how he works, experience at Codebucket Solutions, skills, education and certifications.`,
+    `About Sunny Kumar, a front end software engineer in ${profile.city}, ${profile.country}: how he works, experience at Codebucket Solutions, skills, education and certifications.`,
   path: '/about',
 });
 

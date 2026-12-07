@@ -13,10 +13,10 @@ import RevealObserver from '../src/Components/Layout/RevealObserver';
 import JsonLd from '../src/Components/Common/JsonLd';
 import './globals.css';
 
-const SITE_TITLE = 'Sunny Kumar | Frontend Developer (React, Next.js, TypeScript)';
+const SITE_TITLE = 'Sunny Kumar | Front End Software Engineer (React, Next.js, TypeScript)';
 const SITE_DESCRIPTION =
-  `Sunny Kumar is a frontend developer in ${profile.city}, ${profile.country}, building React and Next.js apps for student registration, campaign management, and online learning.`;
-const SHARE_TITLE = 'Sunny Kumar | Frontend Developer';
+  `Sunny Kumar is a front end software engineer in ${profile.city}, ${profile.country}, building React and Next.js apps for student registration, campaign management, and online learning.`;
+const SHARE_TITLE = 'Sunny Kumar | Front End Software Engineer';
 
 // Defaults for every page (the home page uses them as-is). Other routes override title, description, canonical,
 // Open Graph and Twitter through pageMetadata() in src/lib/seo.ts. The share image itself comes from
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   category: 'technology',
-  keywords: ['Sunny Kumar', 'Frontend Developer', 'React Developer', 'Next.js Developer', 'TypeScript', 'Redux Toolkit', profile.city, profile.country],
+  keywords: ['Sunny Kumar', 'Front End Software Engineer', 'React Developer', 'Next.js Developer', 'TypeScript', 'Redux Toolkit', profile.city, profile.country],
   alternates: { canonical: '/' },
   robots: {
     index: true,

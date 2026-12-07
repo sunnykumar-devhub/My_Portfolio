@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="surface" x1="16" y1="8" x2="113" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#263e59"/><stop offset=".5" stop-color="#12243b"/><stop offset="1" stop-color="#080f23"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="10" y1="0" x2="110" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#86d9d2"/><stop offset=".45" stop-color="#5d859d" stop-opacity=".4"/><stop offset="1" stop-color="#2f4965"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="73" y1="40" x2="105" y2="89" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b0f2e7"/><stop offset="1" stop-color="#4fc8cb"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#surface)"/>
+  <rect x="3" y="3" width="122" height="122" rx="29" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M55 43H35Q28 43 28 51V55Q28 63 36 63H46Q54 63 54 71V77Q54 85 46 85H27" stroke="#f0f6fa" stroke-width="9" stroke-linecap="square" stroke-linejoin="round"/>
+  <path d="M74 43V85M101 43 77 63 103 85" stroke="url(#teal)" stroke-width="9" stroke-linecap="square" stroke-linejoin="round"/>
+  <path d="M28 106H58" stroke="#77dcd3" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+</svg>
