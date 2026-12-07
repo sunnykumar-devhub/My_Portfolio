@@ -3,7 +3,6 @@ import Image from 'next/image';
 import workspace from '../../../public/services/workspace.webp';
 import Section from '../../Components/Common/Section';
 import SectionHeading from '../../Components/Common/SectionHeading';
-import Reveal from '../../Components/Common/Reveal';
 import { services, type ServiceIcon } from '../../data/profile';
 import styles from './Services.module.css';
 
@@ -46,9 +45,9 @@ const Services: React.FC = () => (
     </div>
     <SectionHeading title="What I do" />
     <ul className={styles.grid}>
-      {services.map((service, i) => (
+      {services.map((service) => (
         <li key={service.title} className={styles.item}>
-          <Reveal delay={(i % 2) * 0.08}>
+          <div>
             <h3 className={styles.title}>
               <svg
                 aria-hidden
@@ -67,7 +66,7 @@ const Services: React.FC = () => (
               {service.title}
             </h3>
             <p className={styles.text}>{service.text}</p>
-          </Reveal>
+          </div>
         </li>
       ))}
     </ul>

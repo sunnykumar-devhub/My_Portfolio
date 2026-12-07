@@ -1,5 +1,4 @@
 import React from 'react';
-import Reveal from './Reveal';
 import styles from './SectionHeading.module.css';
 
 type Props = {
@@ -16,7 +15,7 @@ type Props = {
 
 // Serif section title with a short teal rule beneath it
 const SectionHeading: React.FC<Props> = ({ title, lead, subtitle, as: Heading = 'h2', align = 'start', id }) => (
-  <Reveal>
+  <div>
     <div className={`${styles.wrap} ${align === 'center' ? styles.center : ''}`}>
       <Heading id={id} className={`serif ${styles.title}`}>
         {title}
@@ -25,7 +24,7 @@ const SectionHeading: React.FC<Props> = ({ title, lead, subtitle, as: Heading = 
       <span aria-hidden className={`rule ${styles.rule}`} />
       {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
     </div>
-  </Reveal>
+  </div>
 );
 
 export default SectionHeading;

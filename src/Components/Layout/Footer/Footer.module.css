@@ -2,7 +2,7 @@
   margin-top: auto;
   padding-block: 56px 48px;
   border-top: 1px solid #a1bbdc22;
-  background: linear-gradient(105deg, #112e3b, #152446 53%, #291d49);
+  background: var(--bg-deep);
   color: #ffffff;
 }
 

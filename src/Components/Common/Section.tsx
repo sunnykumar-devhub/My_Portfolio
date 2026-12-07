@@ -15,6 +15,7 @@ type SectionProps = {
 const Section: React.FC<SectionProps> = ({ id, tone = 'default', first, className, children }) => (
   <section
     id={id}
+    tabIndex={id ? -1 : undefined}
     data-first={first ? '' : undefined}
     className={[styles.section, styles[tone], first && styles.first, className].filter(Boolean).join(' ')}
   >

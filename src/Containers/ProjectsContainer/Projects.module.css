@@ -1,6 +1,6 @@
 .work {
   border-block: 1px solid #a1bbdc22;
-  background-image: radial-gradient(ellipse at 50% 0, #192c4b 0%, #0e1523 55%, #0d131d 100%);
+  background-color: var(--bg-deep);
 }
 
 .moreAction {
@@ -17,9 +17,9 @@
 .project,
 .smallProject {
   height: 100%;
-  border: 1px solid #33445b;
-  border-radius: 18px;
-  background: #192231;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
 }
 
 .project {

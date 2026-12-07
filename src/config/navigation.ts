@@ -2,8 +2,8 @@ type NavItem = { label: string; id: string; href: string };
 
 // Home page sections in page order, shared by the menu, the dot nav and the command palette
 export const navItems: NavItem[] = [
-  { label: 'About', id: 'about', href: '/#about' },
   { label: 'Work', id: 'work', href: '/#work' },
+  { label: 'About', id: 'about', href: '/#about' },
   { label: 'Experience', id: 'experience', href: '/#experience' },
   { label: 'What I do', id: 'services', href: '/#services' },
   { label: 'Skills', id: 'skills', href: '/#skills' },

@@ -10,7 +10,7 @@
 }
 
 .title {
-  font-size: clamp(2.4rem, 1.9rem + 2.2vw, 3rem);
+  font-size: clamp(2.6rem, 1.9rem + 3.2vw, 4.25rem);
   line-height: 1.1;
 }
 
@@ -25,7 +25,7 @@
 }
 
 .rule {
-  margin-top: 32px;
+  margin-top: 18px;
 }
 
 .center .rule {
@@ -33,16 +33,16 @@
 }
 
 .subtitle {
-  margin-top: 36px;
+  margin-top: 14px;
   font-size: 1.125rem;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.7;
   color: var(--text);
 }
 
 @media (min-width: 900px) {
   .wrap {
-    margin-bottom: 64px;
+    margin-bottom: 40px;
   }
 
   .subtitle {

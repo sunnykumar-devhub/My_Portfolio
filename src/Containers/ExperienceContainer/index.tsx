@@ -1,7 +1,6 @@
 import React from 'react';
 import Section from '../../Components/Common/Section';
 import SectionHeading from '../../Components/Common/SectionHeading';
-import Reveal from '../../Components/Common/Reveal';
 import BulletList from '../../Components/Common/BulletList';
 import Icon from '../../Components/Common/Icon';
 import { RESUME_FILENAME, RESUME_URL } from '../../config/site';
@@ -85,13 +84,13 @@ const Experience: React.FC = () => {
         <ol className={styles.timeline}>
           {entries.map((entry, i) => (
             <li key={entry.title} className={`${styles.entry} ${i % 2 ? styles.right : styles.left}`}>
-              <Reveal className={styles.card}>
+              <div className={styles.card}>
                 <Dates entry={entry} className={styles.cardDate} />
                 <h3 className={styles.title}>{entry.title}</h3>
                 <p className={styles.org}>{entry.org}</p>
                 {entry.points && <BulletList items={entry.points} />}
                 {entry.text && <p className={styles.text}>{entry.text}</p>}
-              </Reveal>
+              </div>
               <span aria-hidden className={styles.node}>
                 <NodeIcon kind={entry.kind} />
               </span>

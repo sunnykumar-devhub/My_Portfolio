@@ -12,7 +12,6 @@ export const profile = {
   company: 'Codebucket Solutions',
   // Where you're based (matches the résumé header), used by the footer, contact section, page descriptions,
   // share image and JSON-LD. The roles below list where each job is; keep both in step with the résumé.
-  city: 'Patna',
   region: 'Bihar',
   country: 'India',
   email: CONTACT_EMAIL,
@@ -86,7 +85,7 @@ export const experience: Role[] = [
     title: 'Software Development Engineer\u00a0I (Frontend)',
     company: 'Codebucket Solutions',
     start: '2025-06',
-    location: 'Patna, Bihar',
+    location: 'Bihar',
     type: 'Full-time',
     points: [
       'Own global state with Redux Toolkit and RTK Query across 4 enterprise apps: authentication, dashboard data, API caching and server state.',
@@ -101,7 +100,7 @@ export const experience: Role[] = [
     company: 'Codebucket Solutions',
     start: '2024-09',
     end: '2025-05',
-    location: 'Patna, Bihar',
+    location: 'Bihar',
     type: 'Internship',
     points: [
       'Built responsive React components and integrated REST APIs with Axios.',

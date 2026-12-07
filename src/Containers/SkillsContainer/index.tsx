@@ -1,7 +1,6 @@
 import React from 'react';
 import Section from '../../Components/Common/Section';
 import SectionHeading from '../../Components/Common/SectionHeading';
-import Reveal from '../../Components/Common/Reveal';
 import Icon from '../../Components/Common/Icon';
 import { skillGroups } from '../../data/profile';
 import styles from './Skills.module.css';
@@ -14,7 +13,7 @@ const Skills: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => {
 
       <div className={styles.grid}>
         {skillGroups.map((group) => (
-          <Reveal key={group.title} className={styles.group}>
+          <div key={group.title} className={styles.group}>
             <GroupHeading className={styles.title}>{group.title}</GroupHeading>
             <ul className={styles.list}>
               {group.skills.map((skill) => (
@@ -24,7 +23,7 @@ const Skills: React.FC<{ standalone?: boolean }> = ({ standalone = false }) => {
                 </li>
               ))}
             </ul>
-          </Reveal>
+          </div>
         ))}
       </div>
     </Section>

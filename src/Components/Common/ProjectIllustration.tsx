@@ -9,7 +9,14 @@ import styles from './ProjectIllustration.module.css';
 const ProjectIllustration: React.FC<{ illustration: CaseStudy['illustration']; compact?: boolean }> = ({
   illustration,
   compact = false,
-}) => (
+}) => compact ? (
+  <figure className={`${styles.cover} ${styles[illustration.tone]}`}>
+    <figcaption>{illustration.title}</figcaption>
+    <ol className={styles.flow}>
+      {illustration.steps.map((step) => <li key={step}>{step}</li>)}
+    </ol>
+  </figure>
+) : (
   <div aria-hidden className={styles.frame}>
     <div className={`${styles.panel} ${styles[illustration.tone]}`}>
       <div className={styles.desktop}>
@@ -19,7 +26,7 @@ const ProjectIllustration: React.FC<{ illustration: CaseStudy['illustration']; c
           <span className={styles.barButton}>Save draft</span>
         </div>
         <div className={styles.body}>
-          {!compact && (
+          {(
             <div className={styles.sidebar}>
               {illustration.steps.map((step) => (
                 <span key={step} className={styles.navLine} />
@@ -39,7 +46,7 @@ const ProjectIllustration: React.FC<{ illustration: CaseStudy['illustration']; c
         </div>
       </div>
 
-      {!compact && (
+      {(
         <>
           <div className={styles.dialog}>
             <p className={styles.dialogTitle}>Progress</p>

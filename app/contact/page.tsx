@@ -6,7 +6,7 @@ import { profile } from '../../src/data/profile';
 
 export const metadata = pageMetadata({
   title: 'Contact',
-  description: `Contact Sunny Kumar, front end software engineer in ${profile.city}, ${profile.country}, about React and Next.js roles: email, LinkedIn, GitHub or download the résumé.`,
+  description: `Contact Sunny Kumar, front end software engineer in ${profile.country}, about React and Next.js roles: email, LinkedIn, GitHub or download the résumé.`,
   path: '/contact',
 });
 

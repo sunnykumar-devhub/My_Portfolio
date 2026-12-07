@@ -1,7 +1,7 @@
 /* ---------- Header: night-sky band with the title ---------- */
 
 .header {
-  padding: 120px 0 72px;
+  padding: 60px 0 52px;
   color: #ffffff;
 }
 
@@ -113,7 +113,7 @@
 
 @media (min-width: 900px) {
   .header {
-    padding: 160px 0 96px;
+    padding: 76px 0 72px;
   }
 
   .intro {
