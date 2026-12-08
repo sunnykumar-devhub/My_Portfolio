@@ -15,7 +15,7 @@ export const profile = {
   region: 'Bihar',
   country: 'India',
   email: CONTACT_EMAIL,
-  intro: 'I build React and Next.js applications for student registration, campaign management, and online learning.',
+  intro: 'I build production web apps with React, Next.js, and TypeScript. At Codebucket Solutions, I’ve shipped multi-step registration, role-based dashboards, and payment workflows.',
   about: [
     'I joined Codebucket Solutions as an intern in September 2024 and was promoted to Software Development Engineer I in June 2025. Most of my work is on enterprise apps where several kinds of users share one product: brands and influencers, students and mentors, citizens and officials.',
     'In practice that means each role sees only what it needs, long forms guide people step by step with clear validation, and every API call has a proper loading and error state. I build with reusable components and predictable state in Redux Toolkit and RTK Query, so the next feature is easier to add than the last, and I keep layouts responsive across screen sizes.',

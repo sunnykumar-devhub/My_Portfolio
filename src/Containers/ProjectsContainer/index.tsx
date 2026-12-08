@@ -124,7 +124,7 @@ const Projects: React.FC<{ standalone?: boolean }> = ({ standalone = false }) =>
       {!standalone && (
         <div className={styles.moreAction}>
           <Link prefetch={false} href="/projects" className="btn btn-outline btn-lg">
-            View all projects
+            See all projects and public code
             <Icon name="arrowRight" size={20} className="nudge-right" />
           </Link>
         </div>

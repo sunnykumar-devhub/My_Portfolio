@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import portrait from '../../../public/sunny.jpg';
 import Icon from '../../Components/Common/Icon';
+import { RESUME_FILENAME, RESUME_URL } from '../../config/site';
 import { profile } from '../../data/profile';
 import styles from './Hero.module.css';
 
@@ -14,6 +15,11 @@ export default function Hero() {
           <p className={styles.intro}>{profile.intro}</p>
           <div className={styles.actions}>
             <a href="#work" className={styles.primary}>Explore my work <Icon name="arrowDown" size={18} /></a>
+            {RESUME_URL && (
+              <a href={RESUME_URL} download={RESUME_FILENAME} className={styles.secondary}>
+                Download résumé <Icon name="download" size={18} />
+              </a>
+            )}
             <a href="#contact" className={styles.secondary}>Get in touch <Icon name="arrowRight" size={18} /></a>
           </div>
         </div>
