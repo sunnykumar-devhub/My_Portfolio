@@ -1,4 +1,4 @@
-import { about } from "@/content/profile";
+import { about, certifications, education } from "@/content/profile";
 import { site } from "@/content/site";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -42,6 +42,29 @@ export function About() {
                 <dd className="mt-1 text-ink">{site.location}</dd>
               </div>
             </dl>
+            <div className="mt-10 border-t border-line pt-6">
+              <p className="label-mono uppercase tracking-[0.08em]">Education</p>
+              <p className="mt-3 font-display font-semibold tracking-[-0.01em]">{education.degree}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">
+                {education.school} · {education.university}
+              </p>
+              <p className="mt-1 text-sm text-ink-3">
+                {education.period} · {education.detail}
+              </p>
+            </div>
+            <div className="mt-8 border-t border-line pt-6">
+              <p className="label-mono uppercase tracking-[0.08em]">Certifications</p>
+              <ul className="mt-3 space-y-3">
+                {certifications.map((c) => (
+                  <li key={c.name}>
+                    <p className="font-display font-semibold tracking-[-0.01em]">{c.name}</p>
+                    <p className="mt-0.5 text-sm text-ink-2">
+                      {c.issuer} · {c.date}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </Reveal>
         </div>
       </div>

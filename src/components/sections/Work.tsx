@@ -1,3 +1,4 @@
+import { MoreWork } from "@/components/work/MoreWork";
 import Link from "next/link";
 import { projects, subtitleOf, type Project } from "@/content/projects";
 import { ArrowUpRight } from "@/components/icons";
@@ -180,6 +181,7 @@ export function Work() {
             <Row key={p.slug} p={p} flip={i % 2 === 1} />
           ))}
         </div>
+        <MoreWork />
       </div>
     </section>
   );

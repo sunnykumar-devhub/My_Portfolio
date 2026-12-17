@@ -14,7 +14,7 @@ export const personJsonLd = () => ({
   address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressCountry: "IN" },
   worksFor: { "@type": "Organization", name: site.company },
   knowsAbout: ["React.js", "Next.js", "TypeScript", "JavaScript", "Redux Toolkit", "RTK Query", "Frontend Engineering"],
-  sameAs: [site.socials.github.href, site.socials.linkedin.href],
+  sameAs: [site.socials.github.href, site.socials.linkedin.href, site.socials.x.href],
 });
 
 export const caseStudyJsonLd = (p: Project) => ({

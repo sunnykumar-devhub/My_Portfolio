@@ -24,6 +24,7 @@ export const site = {
       handle: "in/sunnykumar-devhub",
       href: "https://www.linkedin.com/in/sunnykumar-devhub",
     },
+    x: { label: "X", handle: "@thesunnyk", href: "https://x.com/thesunnyk" },
   },
 } as const;
 

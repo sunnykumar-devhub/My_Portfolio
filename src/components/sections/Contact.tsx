@@ -6,6 +6,7 @@ import { Reveal } from "@/components/ui/Reveal";
 const links = [
   { label: "LinkedIn", detail: site.socials.linkedin.handle, href: site.socials.linkedin.href, external: true },
   { label: "GitHub", detail: site.socials.github.handle, href: site.socials.github.href, external: true },
+  { label: "X", detail: site.socials.x.handle, href: site.socials.x.href, external: true },
   { label: "Résumé", detail: "PDF download", href: site.resume.href, download: site.resume.filename },
 ];
 

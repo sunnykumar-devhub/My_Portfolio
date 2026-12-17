@@ -163,6 +163,7 @@ export default function CommandMenu({
       { id: "theme", group: "Actions", label: "Toggle dark / light theme", keywords: "dark light mode", icon: <Moon />, run: toggleTheme },
       { id: "github", group: "Elsewhere", label: "GitHub", hint: site.socials.github.handle, icon: <GitHub />, run: () => external(site.socials.github.href) },
       { id: "linkedin", group: "Elsewhere", label: "LinkedIn", hint: site.socials.linkedin.handle, icon: <LinkedIn />, run: () => external(site.socials.linkedin.href) },
+      { id: "x", group: "Elsewhere", label: "X", hint: site.socials.x.handle, icon: <ArrowUpRight />, run: () => external(site.socials.x.href) },
       { id: "email", group: "Elsewhere", label: "Send an email", icon: <Mail />, run: () => (window.location.href = `mailto:${site.email}`) },
     ];
   }, [pathname, router]);

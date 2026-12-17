@@ -48,24 +48,24 @@ export const experience: { company: string; location: string; roles: Role[] } = 
 
 export const expertise: { label: string; note: string; items: string[] }[] = [
   { label: "Core", note: "The fundamentals everything else sits on.", items: ["JavaScript", "TypeScript", "HTML", "CSS"] },
-  { label: "Frontend", note: "Frameworks I ship production work in.", items: ["React.js", "Next.js", "Vite", "React Router"] },
+  { label: "Frontend", note: "Frameworks I ship production work in.", items: ["React.js", "Next.js", "Vite", "React Router", "Code splitting & lazy loading"] },
   {
     label: "State management",
     note: "Predictable client and server state.",
     items: ["Redux Toolkit", "RTK Query", "React Query", "Context API"],
   },
-  { label: "Styling", note: "Design systems and responsive layout.", items: ["Tailwind CSS", "Material UI", "SCSS"] },
+  { label: "Styling", note: "Design systems and responsive layout.", items: ["Tailwind CSS", "Material UI", "SCSS Modules", "Responsive design"] },
   {
     label: "API integration",
     note: "Reliable data flow between UI and backend.",
-    items: ["REST APIs", "Axios", "Caching", "Error handling", "Socket.IO"],
+    items: ["REST APIs", "Axios", "Caching", "Error handling", "Socket.IO", "JWT, OTP & RBAC", "Razorpay & Cashfree"],
   },
   {
     label: "Forms & validation",
     note: "Long workflows that stay understandable.",
     items: ["Formik", "React Hook Form", "Zod", "Yup"],
   },
-  { label: "Tools", note: "Daily workflow.", items: ["Git", "GitHub", "Figma", "VS Code"] },
+  { label: "Tools", note: "Daily workflow.", items: ["Git", "GitHub", "GitLab", "Postman", "Jira", "Figma", "VS Code", "Code review", "Agile (Scrum)"] },
 ];
 
 export const about = {
@@ -80,3 +80,59 @@ export const about = {
     { title: "Built to be maintained", detail: "Reusable components and one source of truth for data." },
   ],
 };
+
+export const education = {
+  degree: "Bachelor of Computer Applications (BCA)",
+  school: "Presidency College, Bengaluru",
+  university: "Bengaluru City University",
+  period: "2021 — 2024",
+  detail: "CGPA 8.2 / 10",
+};
+
+export const certifications = [
+  { name: "IoT Program Certificate", issuer: "KPMG India", date: "Mar 2024" },
+  { name: "Career Essentials in Generative AI", issuer: "Microsoft & LinkedIn", date: "Sep 2023" },
+];
+
+// Smaller work outside the six case studies: personal projects and a client website.
+export const moreWork: {
+  title: string;
+  kind: string;
+  description: string;
+  stack: string[];
+  links: { label: string; href: string }[];
+  screenshot?: { src: string; alt: string; width: number; height: number };
+}[] = [
+  {
+    title: "Task Tracker",
+    kind: "Personal · Frontend",
+    description: "Role-based task tracker with Admin and Developer dashboards, a drag-and-drop task board and progress charts.",
+    stack: ["React", "Redux Toolkit", "react-beautiful-dnd", "Chart.js", "JSON Server"],
+    links: [{ label: "Code", href: "https://github.com/sunnykumar-devhub/TaskTracker" }],
+    screenshot: {
+      src: "/images/task-tracker.webp",
+      alt: "Task Tracker developer board with tasks in To Do, In Progress, and Done columns",
+      width: 1280,
+      height: 710,
+    },
+  },
+  {
+    title: "Sujan Singh Investment Advisory",
+    kind: "Website · Codebucket",
+    description: "Marketing website for a SEBI-registered investment adviser.",
+    stack: ["Next.js"],
+    links: [{ label: "Live site", href: "https://sujansingh.in" }],
+  },
+  {
+    title: "SSR Styles",
+    kind: "Personal · Full-stack",
+    description:
+      "Fashion e-commerce project in three repos: a React storefront with cart and auth, a React admin panel for products, and a Node.js API with JWT auth and image uploads.",
+    stack: ["React", "Node.js", "Express", "MongoDB", "JWT"],
+    links: [
+      { label: "Storefront", href: "https://github.com/sunnykumar-devhub/SSR_Frontend" },
+      { label: "Admin", href: "https://github.com/sunnykumar-devhub/SSRAdmin" },
+      { label: "API", href: "https://github.com/sunnykumar-devhub/SSRStyles" },
+    ],
+  },
+];

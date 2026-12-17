@@ -40,6 +40,11 @@ export function Footer() {
               </a>
             </li>
             <li>
+              <a href={site.socials.x.href} target="_blank" rel="noopener noreferrer" className="link-underline inline-flex min-h-7 items-center text-ink-2 hover:text-ink">
+                X<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+            <li>
               <a href={`mailto:${site.email}`} className="link-underline inline-flex min-h-7 items-center text-ink-2 hover:text-ink">
                 {site.email}
               </a>
