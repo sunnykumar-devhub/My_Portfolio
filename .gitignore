@@ -1,29 +1,45 @@
-# Dependencies
-node_modules
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# Next.js build output and generated files
-.next
-out
-next-env.d.ts
-*.tsbuildinfo
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
-# Environment variables: real keys stay local (the example file is committed)
-.env*
-!.env.local.example
+# testing
+/coverage
 
-# Vercel CLI project link
-.vercel
+# next.js
+/.next/
+/out/
 
-# Private keys and certificates
+# production
+/build
+
+# misc
+.DS_Store
 *.pem
 
-# Logs
-*.log
+# debug
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
-# OS and editor files
-.DS_Store
-.vscode/*
-!.vscode/extensions.json
-.idea
-*.sw?
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# QA output (regenerate with qa/scripts/sweep.cjs and Lighthouse)
+/qa/screenshots/
+/qa/lighthouse/
